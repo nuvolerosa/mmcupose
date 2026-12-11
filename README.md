@@ -1,5 +1,7 @@
 # mmcupose
 
+![mmcupose overview: mmWave radar point clouds, embedded preprocessing, and 3D pose inference](docs/assets/teaser.png)
+
 Radar point-cloud based 3D human pose estimation, with model training, TensorFlow Lite quantization and evaluation, and TensorFlow Lite Micro profiling.
 
 ## Repository status
@@ -25,45 +27,7 @@ Training and TensorFlow Lite conversion use the TensorFlow environment; dataset 
 
 ## Dataset preparation
 
-We use the dataset preparation tools provided by [mwpose3d](https://github.com/barrydoooit/mwpose3d) for **MARS**, **mRI**, and **MMFi**. Refer to its [public dataset preparation guide](externals/mwpose3d/docs/DATASET_PREPERATION.md) for download links, raw data layout, and preprocessing options. Credit for the original datasets belongs to their respective authors; `mwpose3d` provides the conversion tools.
-
-Run the conversion commands from the submodule directory, using the paths to your downloaded datasets:
-
-```bash
-cd externals/mwpose3d
-
-python tools/create_data.py mars \
-  --root-path /path/to/MARS \
-  --out-dir data/mars
-
-python tools/create_data.py mri \
-  --root-path /path/to/mRI/dataset_release \
-  --out-dir data/mri
-
-# MMFi: first align the filtered radar data, as described in the guide.
-python tools/dataset_converters/mmfi_align_filtered.py \
-  -d /path/to/mmfi/MMFi_Dataset \
-  -f /path/to/mmfi/filtered_mmwave
-
-python tools/create_data.py mmfi \
-  --root-path /path/to/mmfi/MMFi_Dataset \
-  --out-dir data/mmfi
-
-cd ../..
-```
-
-The converters have interactive prompts. Match their choices to the training configuration: the existing MARS pipelines use the **with-outliers** variant (`woutlier`), and the existing MMFi pipelines use the `mmwave` modality. Record the split, coordinate transformation, and other conversion options when reporting experiments; different choices produce different datasets. In the upstream guide, the MMFi conversion command omits `.py`; use `tools/create_data.py` as above.
-
-The existing training configurations expect:
-
-```text
-externals/mwpose3d/data/
-├── mars/woutlier/
-├── mri/
-└── mmfi/
-```
-
-Prepared datasets contain HDF5 recordings and split metadata such as `info_train.pkl`, `info_val.pkl`, and, where provided, `info_test.pkl`. Check the selected pipeline configuration for the actual metadata file used for evaluation. Dataset files are prepared locally and are not supplied by cloning this repository.
+We use the dataset preparation tools provided by [mwpose3d](https://github.com/barrydoooit/mwpose3d) for **MARS**, **mRI**, and **MMFi**. Refer to its [public dataset preparation guide](https://github.com/nuvolerosa/mmcupose/blob/main/externals/mwpose3d/docs/DATASET_PREPERATION.md) for download links, raw data layout, and preprocessing options. Credit for the original datasets belongs to their respective authors; `mwpose3d` provides the conversion tools.
 
 ## Training and testing with the shell runners
 
