@@ -65,7 +65,7 @@ TRHP_LIST=(_set_A)
 | `BASELINE_LIST` | Baseline architectures: `large_baseline` or `tiny_baseline`. |
 | `REPEATS` | Number of training invocations, each resuming from the previous checkpoint. |
 
-\* as a placeholder for BASELINE, MD, or MMCUPOSE
+\* placeholder for BASELINE, MD, or MMCUPOSE.
 
 **Migration requirements:** replace the old workstation-specific `PYTHONPATH` with a path derived from the repository root (pip installable is WIP). 
 
@@ -84,16 +84,6 @@ Use `runner_quantize_and_test.sh`. Set its training identifiers to match the Sav
 | `bash runner_quantize_and_test.sh eval-mmcupose` | Evaluate selected mmcupose models. |
 
 Quantization uses the `Q_*` option groups; evaluation has separate option groups. Generating representative inputs does not train a model. Use **training data** for calibration and match its dataset, input dimensions, channels, and split filename to the quantizer's expectations. Do not use the test set for calibration.
-
-For example, select float MARS baseline evaluation with:
-
-```bash
-BASELINE_LIST=(large_baseline)
-DATASET_LIST=(mars)
-HPID_LIST=(_set_A)
-SPLIT_LIST=(test)
-QUANT_LIST=(no_quant)
-```
 
 Then run:
 
