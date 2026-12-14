@@ -33,7 +33,7 @@ We use the dataset preparation tools provided by [mwpose3d](https://github.com/b
 
 ## Training and testing with the shell runners
 
-Run the shell scripts from the repository root in the appropriate Python environment. Each runner accepts a command as its first argument. Experiment options are edited in the arrays and variables at the top of the script, rather than appended as shell command arguments. Lists run sequentially over their selected combinations.
+All python scripts can be launched from the repository root in the appropriate Python environment using three shell scripts `runner_design_and_train.sh`, `runner_design_and_train.sh`, and `runner_input_sizing_study.sh`. Each runner accepts a command as its first argument. Experiment options are edited in the arrays and variables at the top of the script, rather than appended as shell command arguments. Lists run sequentially over their selected combinations.
 
 ### Training
 
