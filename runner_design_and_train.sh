@@ -5,19 +5,19 @@ export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet/design_and_tra
 
 # TRAIN BASELINES
 # command: ./runner_design_and_train.sh train-baseline
-# baseline: large_baseline tiny_baseline
-# dataset: mars
-# hpid: _set_A _set_B
+# baseline: (large_baseline, tiny_baseline)
+# dataset: (mars)
+# hpid: (_set_A, _set_B)
 BASELINE_LIST=(large_baseline)
 DATASET_LIST=(mars)
 HPID_LIST_BASELINE=(_set_A)
 
 # TRAIN MODEL DESIGN
 # command: ./runner_design_and_train.sh train-md
-# tb: lstm tcn srnn
-# case: BGAF_wa BGF_wa GF_wa GF_woa BGF_woa GF_woa_1tb BGF_woa_1tb
-# dataset: mars mmfi mri
-# hpid: _set_A _set_B
+# tb: (lstm, tcn, srnn)
+# case: (BGAF_wa, BGF_wa, GF_wa, GF_woa, BGF_woa, GF_woa_1tb, BGF_woa_1tb)
+# dataset: (mars, mmfi, mri)
+# hpid: (_set_A, _set_B)
 TB_LIST_MD=(lstm tcn srnn)
 CASE_LIST_MD=(GF_woa_1tb BGF_woa_1tb) #BGAF_wa BGF_wa GF_wa GF_woa BGF_woa 
 DATASET_LIST_MD=(mars)
@@ -25,10 +25,10 @@ HPID_LIST_MD=(_set_A)
 
 # TRAIN MMCUPOSE
 # command: ./runner_design_and_train.sh train-mmcupose
-# tb: lstm tcn srnn
-# case: GF_woa_1tb
-# dataset: mmcupose
-# hpid: _set_A _set_B
+# tb: (lstm, tcn, srnn)
+# case: (BGF_woa_1tb)
+# dataset: (mmcupose)
+# hpid: (_set_B)
 # data_spech: f16p64
 TB_LIST_MMCUPOSE=(srnn) # (lstm tcn)
 CASE_LIST_MMCUPOSE=(GF_woa_1tb)

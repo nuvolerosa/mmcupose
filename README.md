@@ -83,15 +83,23 @@ Use `runner_quantize_and_test.sh`. Set its training identifiers to match the Sav
 | `bash runner_quantize_and_test.sh eval-md` | Evaluate selected model design configurations. |
 | `bash runner_quantize_and_test.sh eval-mmcupose` | Evaluate selected mmcupose models. |
 
-Quantization uses the `Q_*` option groups; evaluation has separate option groups. Generating representative inputs does not train a model. Use **training data** for calibration and match its dataset, input dimensions, channels, and split filename to the quantizer's expectations. Do not use the test set for calibration.
+**Run Parameters explained:**
 
-Then run:
+| Parameter | Purpose |
+| --- | --- |
+| `MODEL_LIST_BASELINE` | Baseline architectures to evaluate: `large_baseline` or `tiny_baseline`. Quantization supports only `tiny_baseline`. |
+| `TB_LIST_*` | Temporal backbones: `lstm`, `tcn`, or `srnn`. Applies to MD and MMCUPOSE. |
+| `CASE_LIST_*` | Architecture variants, such as `GF_woa_1tb`. Applies to MD and MMCUPOSE. |
+| `DATASET_LIST_*` | Datasets to quantize or evaluate, where supported. |
+| `HPID_LIST_*` | Hyperparameter identifiers used to locate the trained models, such as `_set_A` or `_set_B`. |
+| `DATA_SPEC_*` / `DATA_SPEC_LIST_*` | Model input dimensions; for example, `f16p64` means 16 frames × 64 points. |
+| `QUANT_LIST_*` | Quantization modes: `int8`, `int8xint16`, or `dynamic`. Use `no_quant` for large-baseline float evaluation. |
+| `SPLIT_LIST_*` | Dataset splits used for evaluation, such as `test`, `seen`, or `unseen`, where supported. |
+| `DATASET_LIST_CONVERSION` | Datasets used to generate representative inputs for quantization calibration. |
+| `DATA_SPEC` | Input dimensions of the representative dataset. Must match the model being quantized. |
+| `REP_SPLIT` | Split supplying calibration samples (mars, mri, mmfi supports `train`, `val`, `test`. mmcupose further supports `seen` and `unseen`). |
 
-```bash
-bash runner_quantize_and_test.sh eval-baseline
-```
-
-Quantization modes and split support depend on the selected Python runner. Where subject-based splits are available, `seen` contains subjects shared with training, `unseen` contains subjects absent from training, and `test` contains both. The public dataset converters retain their own split protocols; these labels do not imply that every dataset provides separate seen and unseen metadata.
+* is a placeholder for BASELINE, MD, or MMCUPOSE. 
 
 TFLite models are stored under `quantize_and_test/quant_models/`; calibration arrays under `quantize_and_test/rep_datasets/`. Evaluation prints accuracy metrics and writes reports to the log directory selected by the evaluation runner. The selected dataset, hyperparameter set, architecture, and input dimensions must match the saved model.
 
