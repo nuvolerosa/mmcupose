@@ -12,20 +12,20 @@ mMCUpose is a mmWave-based 3D human pose estimation (HPE) system. In this reposi
 
 ## Getting started
 
+Cloning the repository and the submodules: 
+
 ```bash
 git clone --recurse-submodules https://github.com/nuvolerosa/mmcupose.git
 cd mmcupose
-```
-
-For an existing clone:
-
-```bash
 git submodule update --init --recursive
 ```
+Creating the conda environment: 
 
-The TFLite Micro submodule currently uses an SSH URL, so cloning it requires GitHub SSH authentication. Each submodule is pinned to a specific commit.
+```
+conda env create -f environments/tf214_gpu.yml
+```
 
-Training and TensorFlow Lite conversion use the TensorFlow environment; dataset preparation uses the environment described by `mwpose3d`. Follow the [mwpose3d installation guide](externals/mwpose3d/docs/INSTALLATION.md) for its tools. The research training environment uses TensorFlow 2.14; its environment specification is pending migration. TFLite Micro profiling additionally requires Bazel and a C++ build toolchain.
+The research training environment uses TensorFlow 2.14; TFLite Micro profiling additionally requires Bazel and a C++ build toolchain.
 
 ## Dataset preparation
 
