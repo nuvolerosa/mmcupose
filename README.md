@@ -105,14 +105,10 @@ TBD
 
 TBD
 
-### Build the custom kernels
+## Hardware Deployment
 
 TBD
 
-### Export models and build the profiler
-
-TBD
-
-### Profile models
+## 3D-printed Case 
 
 TBD
