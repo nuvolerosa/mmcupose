@@ -2,11 +2,13 @@
 
 ![mmcupose overview: mmWave radar point clouds, embedded preprocessing, and 3D pose inference](docs/assets/teaser.png)
 
-Radar point-cloud based 3D human pose estimation, with model training, TensorFlow Lite quantization and evaluation, and TensorFlow Lite Micro profiling.
+mMCUpose is a mmWave-based 3D human pose estimation (HPE) system. In this repository you will find: 
 
-## Repository status
-
-The public repository currently contains the `mwpose3d` and customized `tflite-micro` submodules. The training, evaluation, input study, and environment files are being migrated from the research repository. The commands in those sections require the corresponding scripts and configuration files to be present; they are not yet runnable from a fresh clone of this repository.
+1. How to design and train a deep learning model for mmWave-based HPE. 
+2. The workflow for TensorFlow Lite (TFLite) quantization and evaluation.
+3. The workflow for TensorFlow Lite Micro (TFLM) profiling.
+4. The deployment project on a STM32F746G MCU.
+5. Instructions and CAD for mounting your own system. 
 
 ## Getting started
 
