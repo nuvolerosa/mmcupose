@@ -55,21 +55,17 @@ TRHP_LIST=(_set_A)
 
 **Run Parameters explained:**
 
-| Parameter | Used for |
+| Parameter | Purpose |
 | --- | --- |
-| `BASELINE_LIST` | Baseline architectures to train: `large_baseline` or `tiny_baseline`. |
-| `DATASET_LIST` | Datasets used for baseline training. |
-| `TRHP_LIST` | Hyperparameter configurations used for baseline training, such as `_set_A` or `_set_B`. |
-| `IDX_LIST_MD` | Temporal backbones used in the model-design study: `lstm`, `tcn`, or `srnn`. |
-| `CASE_LIST_MD` | Architecture variants used in the model-design study, such as `GF_woa_1tb` or `BGF_woa_1tb`. |
-| `DATASET_LIST_MD` | Datasets used in the model-design study: `mars`, `mri`, or `mmfi`. |
-| `HPID_LIST_MD` | Hyperparameter configurations used in the model-design study. |
-| `TB_LIST_MMCUPOSE` | Temporal backbones used for mmcupose training. |
-| `CASE_LIST_MMCUPOSE` | Architecture variants used for mmcupose training. |
-| `DATASET_LIST_MMCUPOSE` | Datasets used for mmcupose training. |
-| `HPID_LIST_MMCUPOSE` | Hyperparameter configurations used for mmcupose training. |
-| `DATA_SPEC_MMCUPOSE` | Input dimensions. For example, `f16p64` means 16 consecutive frames with 64 points per frame. |
-| `REPEATS` | Number of Python training invocations, selected automatically for each dataset. Each invocation resumes its checkpoint and trains another epoch chunk. |
+| `DATASET_LIST_*` | Datasets to train on, such as `mars`, `mri`, or `mmfi`, where supported. |
+| `HPID_LIST_*` | Hyperparameter configurations, such as `_set_A` or `_set_B`. |
+| `TB_LIST_*` | Temporal backbones: `lstm`, `tcn`, or `srnn`. Applies to MD and MMCUPOSE. |
+| `CASE_LIST_*` | Architecture variants, such as `GF_woa_1tb`. Applies to MD and MMCUPOSE. |
+| `DATA_SPEC_*` | Input dimensions; for example, `f16p64` means 16 frames × 64 points. |
+| `BASELINE_LIST` | Baseline architectures: `large_baseline` or `tiny_baseline`. |
+| `REPEATS` | Number of training invocations, each resuming from the previous checkpoint. |
+
+\* as a placeholder for BASELINE, MD, or MMCUPOSE
 
 **Migration requirements:** replace the old workstation-specific `PYTHONPATH` with a path derived from the repository root (pip installable is WIP). 
 
