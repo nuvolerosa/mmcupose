@@ -50,7 +50,7 @@ For example, to select a MARS large-baseline run, edit these variables before ca
 ```bash
 BASELINE_LIST=(large_baseline)
 DATASET_LIST=(mars)
-TRHP_LIST=(_set_A)
+HPID_LIST_BASELINE=(_set_A)
 ```
 
 **Run Parameters explained:**
