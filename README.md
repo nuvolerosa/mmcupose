@@ -93,13 +93,44 @@ We report here the new parameters used in this phase. For all parameters listed 
 | `SPLIT_LIST_*` | Dataset splits used for evaluation, such as `test`, `seen`, or `unseen`, where supported. |
 | `REP_SPLIT` | Split supplying calibration samples (mars, mri, mmfi supports `train`, `val`, `test`. mmcupose further supports `seen` and `unseen`). |
 
-* is a placeholder for BASELINE, MD, or MMCUPOSE. 
+\* is a placeholder for BASELINE, MD, or MMCUPOSE. 
 
 TFLite models are stored under `quantize_and_test/quant_models/`; calibration arrays under `quantize_and_test/rep_datasets/`. Evaluation prints accuracy metrics and writes reports to the log directory selected by the evaluation runner. The selected dataset, hyperparameter set, architecture, and input dimensions must match the saved model.
 
 ### Input sizing study
 
-TBD
+Use `runner_input_sizing_study.sh` to study the effect of temporal window length, point-cloud size, and input features. The study uses **MARS** with hyperparameter configuration **`_set_A`**.
+
+| Command | Purpose |
+| --- | --- |
+| `bash runner_input_sizing_study.sh train` | Train the selected input configurations. |
+| `bash runner_input_sizing_study.sh rep-data` | Generate representative inputs for INT8 calibration. |
+| `bash runner_input_sizing_study.sh eval` | Quantize each selected model to INT8 and evaluate both float and quantized accuracy. |
+| `bash runner_input_sizing_study.sh plot` | Generate comparison plots from the evaluation reports. |
+
+The study supports four groups:
+
+| Study | Input configurations |
+| --- | --- |
+| `reference` | Full input: `f32p64` with `xyzrdi` channels. |
+| `time_frames` | Vary the number of frames, keeping 64 points and all channels. |
+| `point_clouds` | Vary the number of points, keeping 32 frames and all channels. |
+| `features` | Vary the channels, keeping 32 frames and 64 points. |
+
+**Run Parameters explained:**
+
+| Parameter | Purpose |
+| --- | --- |
+| `TRAIN_STUDIES` / `EVAL_STUDIES` | Study groups to train or evaluate: `reference`, `time_frames`, `point_clouds`, or `features`. |
+| `TIME_FRAMES_SPECS` | Shared input layouts for the temporal study, such as `f16p64`, `f8p64`, and `f4p64`. |
+| `POINT_CLOUDS_SPECS` | Shared input layouts for the point-cloud study, such as `f32p32`, `f32p16`, and `f32p8`. |
+| `FEATURES_SPECS` / `REP_DATA_SPEC_LIST`  | Shared feature combinations for the feature study, such as `xyz`, `xyzr`, or `xyzdi`. |
+| `REP_DATASET` | Dataset supplying calibration samples. |
+| `REP_CHANNEL_LIST` | Feature combinations requiring calibration files. Include every combination used by the selected models. |
+| `REP_SPLIT` | Calibration split; use `train` or `val`. |
+
+Calibration arrays are saved under `input_sizing_study/rep_datasets/`. Training outputs and evaluation reports are stored under `input_sizing_study/logs/mmcupose/`, grouped by study and configuration. Each evaluated model receives a `saved_model.tflite` file and an `eval.txt` report. Plots are saved under `input_sizing_study/logs/mmcupose/plots/`, using the measured `f32p64_xyzrdi` reference and IQR error bars.
+
 
 ## TFLite Micro
 
