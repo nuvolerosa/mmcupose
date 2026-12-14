@@ -99,68 +99,20 @@ TFLite models are stored under `quantize_and_test/quant_models/`; calibration ar
 
 ### Input sizing study
 
-Once `runner_input_sizing_study.sh` and its Python modules are migrated, select `STUDY_CASES` from `reference`, `time_frames`, `point_clouds`, and `features`. The current study pipelines use MARS.
-
-```bash
-bash runner_input_sizing_study.sh train
-bash runner_input_sizing_study.sh rep-data
-bash runner_input_sizing_study.sh eval
-bash runner_input_sizing_study.sh plot
-```
-
-The reference input is `f32p64` with `xyzrdi` channels. Each selected input configuration runs in a separate Python invocation for the configured epoch chunk.
+TBD
 
 ## TFLite Micro
 
-The customized [TFLite Micro fork](https://github.com/nuvolerosa/tflite-micro) contains custom operators and a host profiling runner under `externals/tflite-micro/runners_mmcupose/`.
+TBD
 
 ### Build the custom kernels
 
-This target can be built without exported models:
-
-```bash
-cd externals/tflite-micro
-bazel build //runners_mmcupose:mmcupose_custom_kernels
-cd ../..
-```
+TBD
 
 ### Export models and build the profiler
 
-After quantization, export the TFLite files as C++ arrays and headers. From the repository root, once the export script has been migrated:
-
-```bash
-python quantize_and_test/runners/export_all.py \
-  --src quantize_and_test/quant_models \
-  --dst externals/tflite-micro/runners_mmcupose/models
-```
-
-Use the explicit destination above: the research export script still defaults to the old runner directory name. The exporter preserves the model directory structure and produces a `.cpp` and `.h` pair for each model.
-
-Generate the registry **before** building the profiler:
-
-```bash
-cd externals/tflite-micro
-python3 runners_mmcupose/generate_models_registry.py
-bash runners_mmcupose/runner_build.sh
-```
-
-At least one exported model header is required. Whenever models are added, removed, or replaced, regenerate the registry and rebuild the profiler so the executable contains the updated models.
+TBD
 
 ### Profile models
 
-From `externals/tflite-micro`, run all models compiled into the registry:
-
-```bash
-bash runners_mmcupose/runner_profile_all_models.sh
-```
-
-To profile one model, pass its path relative to `runners_mmcupose/models/`, without the filename extension:
-
-```bash
-bash runners_mmcupose/runner_profile_one_model.sh \
-  model_family/int8/model_name
-```
-
-Replace that example with an actual exported model path. Reports are written beneath `runners_mmcupose/logs/`, preserving the model directory structure. Registry generation excludes `compressed/dynamic/` by default.
-
-The profiler uses generated inputs to measure execution and memory allocation on the machine running the executable. It does not evaluate pose accuracy. Host execution times are host measurements; measuring latency or power on a microcontroller requires a target-specific build and measurements on that hardware.
+TBD
