@@ -33,7 +33,7 @@ We use the dataset preparation tools provided by [mwpose3d](https://github.com/b
 
 ## Training and testing with the shell runners
 
-All python scripts can be launched from the repository root in the appropriate Python environment using three shell scripts `runner_design_and_train.sh`, `runner_design_and_train.sh`, and `runner_input_sizing_study.sh`. Each runner accepts a command as its first argument. Experiment options are edited in the arrays and variables at the top of the script, rather than appended as shell command arguments. Lists run sequentially over their selected combinations.
+All python scripts can be launched from the repository root in the appropriate Python environment using three shell scripts. Each runner accepts a command as its first argument. Experiment options are edited in the arrays and variables at the top of the script, rather than appended as shell command arguments. Lists run sequentially over their selected combinations.
 
 ### Training
 
@@ -53,11 +53,25 @@ DATASET_LIST=(mars)
 TRHP_LIST=(_set_A)
 ```
 
-Use dataset identifiers `mars`, `mri`, or `mmfi` for this release. Hyperparameter identifiers such as `_set_A` and `_set_B` refer to configuration files; check those files for the actual training settings. Input specifications such as `f32p64` mean 32 frames with 64 points per frame.
+**Run Parameters explained:**
 
-Training is split into repeated Python invocations controlled by the shell runner. Each invocation resumes from the available checkpoint and runs up to the configured epoch chunk or stopping limit. `REPEATS` counts invocations, not independent training seeds. Checkpoints, exported SavedModels, and training history are written under the training log directories defined by the selected configuration.
+| Parameter | Used for |
+| --- | --- |
+| `BASELINE_LIST` | Baseline architectures to train: `large_baseline` or `tiny_baseline`. |
+| `DATASET_LIST` | Datasets used for baseline training. |
+| `TRHP_LIST` | Hyperparameter configurations used for baseline training, such as `_set_A` or `_set_B`. |
+| `IDX_LIST_MD` | Temporal backbones used in the model-design study: `lstm`, `tcn`, or `srnn`. |
+| `CASE_LIST_MD` | Architecture variants used in the model-design study, such as `GF_woa_1tb` or `BGF_woa_1tb`. |
+| `DATASET_LIST_MD` | Datasets used in the model-design study: `mars`, `mri`, or `mmfi`. |
+| `HPID_LIST_MD` | Hyperparameter configurations used in the model-design study. |
+| `TB_LIST_MMCUPOSE` | Temporal backbones used for mmcupose training. |
+| `CASE_LIST_MMCUPOSE` | Architecture variants used for mmcupose training. |
+| `DATASET_LIST_MMCUPOSE` | Datasets used for mmcupose training. |
+| `HPID_LIST_MMCUPOSE` | Hyperparameter configurations used for mmcupose training. |
+| `DATA_SPEC_MMCUPOSE` | Input dimensions. For example, `f16p64` means 16 consecutive frames with 64 points per frame. |
+| `REPEATS` | Number of Python training invocations, selected automatically for each dataset. Each invocation resumes its checkpoint and trains another epoch chunk. |
 
-Migration requirements: replace the old workstation-specific `PYTHONPATH` with a path derived from the repository root. The research runner also defines model design arrays with a `_QILA` suffix but reads `_MD` arrays in `train-md`; these names must be made consistent before using that command in the public repository.
+**Migration requirements:** replace the old workstation-specific `PYTHONPATH` with a path derived from the repository root (pip installable is WIP). 
 
 ### Quantization and evaluation
 
