@@ -85,18 +85,12 @@ Use `runner_quantize_and_test.sh`. Set its training identifiers to match the Sav
 
 **Run Parameters explained:**
 
+We report here the new parameters used in this phase. For all parameters listed above, training and testing option must match. 
+
 | Parameter | Purpose |
 | --- | --- |
-| `MODEL_LIST_BASELINE` | Baseline architectures to evaluate: `large_baseline` or `tiny_baseline`. Quantization supports only `tiny_baseline`. |
-| `TB_LIST_*` | Temporal backbones: `lstm`, `tcn`, or `srnn`. Applies to MD and MMCUPOSE. |
-| `CASE_LIST_*` | Architecture variants, such as `GF_woa_1tb`. Applies to MD and MMCUPOSE. |
-| `DATASET_LIST_*` | Datasets to quantize or evaluate, where supported. |
-| `HPID_LIST_*` | Hyperparameter identifiers used to locate the trained models, such as `_set_A` or `_set_B`. |
-| `DATA_SPEC_*` / `DATA_SPEC_LIST_*` | Model input dimensions; for example, `f16p64` means 16 frames × 64 points. |
 | `QUANT_LIST_*` | Quantization modes: `int8`, `int8xint16`, or `dynamic`. Use `no_quant` for large-baseline float evaluation. |
 | `SPLIT_LIST_*` | Dataset splits used for evaluation, such as `test`, `seen`, or `unseen`, where supported. |
-| `DATASET_LIST_CONVERSION` | Datasets used to generate representative inputs for quantization calibration. |
-| `DATA_SPEC` | Input dimensions of the representative dataset. Must match the model being quantized. |
 | `REP_SPLIT` | Split supplying calibration samples (mars, mri, mmfi supports `train`, `val`, `test`. mmcupose further supports `seen` and `unseen`). |
 
 * is a placeholder for BASELINE, MD, or MMCUPOSE. 
