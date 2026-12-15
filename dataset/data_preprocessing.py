@@ -1,10 +1,9 @@
- # libraries
 import os
 import numpy as np
 from copy import copy, deepcopy
 from pathlib import Path
 import pickle
-# func for tranformation pipeline
+# Preprocessing transforms.
 from dataset.transforms.loading import LoadMultiFrameFromH5
 from dataset.transforms.transform import RandomFrameDrop
 from dataset.transforms.sequence_clip import SequenceClip
@@ -25,8 +24,8 @@ class MotionDataset:
                  pipeline: list,
                  sequence_length: int = 1,
                  allow_pad_sequence: bool = False,
-                 collect_stat: bool = False
                  ):
+        """Load split metadata and build the recording-to-window index."""
         self.info_path = Path(os.path.join(data_root, info_path))
         self.data_root = Path(data_root)
         self.data_prefix = copy(data_prefix)
@@ -36,7 +35,6 @@ class MotionDataset:
         
         self.sequence_length = sequence_length
         self.allow_pad_sequence = allow_pad_sequence
-        self.collect_stat = collect_stat
         
         with open(self.info_path, 'rb') as f:
             self.info: list = pickle.load(f)
@@ -62,17 +60,8 @@ class MotionDataset:
                 f"(expected info_train / info_val / info_test / info_seen / info_unseen*)"
             )
 
-    def _build_pipeline(self, pipeline: list):
-        transforms = []
-        for p in pipeline:
-            if isinstance(p, dict):
-                transforms.append(TRANSFORMS.build(p))
-            elif isinstance(p, BaseTransform):
-                transforms.append(p)
-            else:
-                raise TypeError(f"Pipeline item {p} is not a valid transform.")
-    
     def _build_global_idx_to_file_table(self):
+        """Count valid windows and collect recording paths for each modality."""
         cum_list = []
         file_lists = {modality: [] for modality in list(self.data_prefix.keys())} # {'pcd': [], 'skel': []}
         total_frames = 0
@@ -93,6 +82,7 @@ class MotionDataset:
         return cum_frames, file_names
     
     def get_info_by_global_idx(self, global_idx: int):
+        """Map a dataset index to its recording, local frame, and file paths."""
         if global_idx < 0 or global_idx >= self.total_frames:
             raise IndexError(f"global_idx {global_idx} is out of bounds [0, {self.total_frames})")
         
@@ -123,9 +113,11 @@ class MotionDataset:
         return info
     
     def __len__(self):
+        """Return the number of indexed windows across all recordings."""
         return self.total_frames
 
     def preprocessing_pipeline(self, info_global):
+        """Apply the configured training or evaluation transforms to one window."""
 
         if self.p_type == 'train':
             # Initialize transformations
@@ -185,34 +177,14 @@ class MotionDataset:
         return out
 
     def tf_getitem(self, idx):
-        if self.collect_stat:
-            gloabl_idx      = self.get_info_by_global_idx(idx)
-            item            = self.preprocessing_pipeline(gloabl_idx)
-            subject         = np.stack(item['subject'], axis = 0)
-            bone_lengths    = np.stack(item['bone_lengths'], axis = 0)
-            dataset_element = {'subject': subject,
-                                'bone_lengths': bone_lengths,
-                                'subject_shape': subject.shape,
-                                'bone_lenghts_shape': bone_lengths.shape}
-
-        if not self.collect_stat:
-            gloabl_idx  = self.get_info_by_global_idx(idx)
-            item        = self.preprocessing_pipeline(gloabl_idx)
-            pcd_frames  = np.stack(item["pcd_frames"], axis = 0)
-            skel_frames = np.stack(item["skel_frames"], axis = 0)
-            dataset_element = {"pcd_frames" : pcd_frames, 
-                    "skel_frames": skel_frames,
-                    "pcd_frames_shape" : pcd_frames.shape,
-                    "skel_frames_shape" : skel_frames.shape}
-        return dataset_element
-
-if __name__ == "__main__":
-
-    motion_dataset = MotionDataset(train_info, data_root, data_prefix, tp)
-    for idx in range(motion_dataset.__len__()):
-        data_sample = motion_dataset.tf_getitem(idx)
-        break
-
-
-
-
+        """Load and preprocess one paired radar/skeleton window."""
+        info_global = self.get_info_by_global_idx(idx)
+        item        = self.preprocessing_pipeline(info_global)
+        pcd_frames  = np.stack(item["pcd_frames"], axis=0)
+        skel_frames = np.stack(item["skel_frames"], axis=0)
+        return {
+            "pcd_frames": pcd_frames,
+            "skel_frames": skel_frames,
+            "pcd_frames_shape": pcd_frames.shape,
+            "skel_frames_shape": skel_frames.shape,
+        }

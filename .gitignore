@@ -1,2 +1,50 @@
+# Python caches
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Python packaging
+/build/
+/dist/
+*.egg-info/
+.eggs/
+
+# Local virtual environments
+/.venv/
+/venv/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Downloaded or prepared datasets (not the dataset/ source package)
+/data/
+/raw_data/
+/datasets/
+
+# Training histories, checkpoints, SavedModels, and experiment plots
+/design_and_train/logs/
+/input_sizing_study/logs/
+
+# Representative inputs and generated TFLite models
+/quantize_and_test/rep_datasets/
+/input_sizing_study/rep_datasets/
+/quantize_and_test/quant_models/
+/quantize_and_test/quant-models/
+
+# Evaluation reports and console logs
+/quantize_and_test/logs/
+/quantize_and_test/logs_int/
+*.log
+
+# Temporary editor and operating-system files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
