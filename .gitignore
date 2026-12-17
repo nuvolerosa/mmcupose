@@ -42,14 +42,17 @@ ckpt_e*
 training_history.txt
 
 # Representative inputs and generated TFLite models
-/quantize_and_test/rep_datasets/
-/input_sizing_study/rep_datasets/
+rep_data/
+rep_datasets/
+*.tflite
 /quantize_and_test/quant_models/
 /quantize_and_test/quant-models/
+/quantize_and_test/reverse-input-order-quant_models/
 
 # Evaluation reports and console logs
 /quantize_and_test/logs/
 /quantize_and_test/logs_int/
+/quantize_and_test/reverse-input-order-logs_int/
 *.log
 
 # Temporary editor and operating-system files
