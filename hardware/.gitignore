@@ -1,0 +1,3 @@
+# Vendor design-file archives. Hundreds of megabytes, re-downloadable from TI,
+# and the few dimensions taken from them are already baked into tripod_mount.scad.
+*.zip
