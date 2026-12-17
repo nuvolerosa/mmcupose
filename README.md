@@ -132,3 +132,29 @@ The study supports four groups:
 Calibration arrays are saved under `input_sizing_study/rep_datasets/`. Training outputs and evaluation reports are stored under `input_sizing_study/logs/mmcupose/`, grouped by study and configuration. Each evaluated model receives a `saved_model.tflite` file and an `eval.txt` report. Plots are saved under `input_sizing_study/logs/mmcupose/plots/`, using the measured `f32p64_xyzrdi` reference and IQR error bars.
 
 ### TFLM profiling
+
+The customized TFLite Micro submodule profiles tensor-arena allocation and operator timing on the host computer. Use the quantized `.tflite` models generated in `quantize_and_test/quant_models/`.
+
+Install **Bazel 8.5.1** (the version pinned by the submodule) and a C++ build toolchain. Activate the TensorFlow environment for model export. From the repository root, export the models, build the profiler, and profile all exported models:
+
+```bash
+conda activate tf214_gpu
+python quantize_and_test/runners/export_all.py --clean
+
+cd externals/tflite-micro/runners_mmcupose
+bash runner_build.sh
+bash runner_profile_all_models.sh
+```
+
+The exporter creates `.cpp`/`.h` model arrays under `externals/tflite-micro/runners_mmcupose/models/` and regenerates `models_registry.h`. `--clean` removes previous generated arrays before exporting the current models. **Rebuild the profiler after every export**, because the arrays and registry are compiled into the executable.
+
+To profile one model, pass its exported path relative to `models/`, without the `.cpp` or `.h` extension. For example, from `runners_mmcupose/`:
+
+```bash
+bash runner_profile_one_model.sh \
+  model_design/int8/GF_woa_1tb/md_i8_mars_e300_GF_woa_1tb_srnn_set_A
+```
+
+Use the path printed by the exporter for your selected model. Reports are written to `externals/tflite-micro/runners_mmcupose/logs/`, preserving the exported model's subdirectory structure. Each report includes per-operator timing ticks and allocator memory statistics from an invocation with random input.
+
+Host timing is not STM32 inference latency. Measure latency on the target board for deployment results; tensor-arena statistics also do not represent the entire firmware RAM usage.
