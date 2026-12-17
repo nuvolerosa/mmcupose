@@ -214,7 +214,7 @@ elif [ "$1" == "eval-mmcupose" ]; then
                     for DATA_SPEC in "${DATA_SPEC_LIST_MMCUPOSE[@]}"; do
                         for QUANT in "${QUANT_LIST_MMCUPOSE[@]}"; do
                             for SPLIT in "${SPLIT_LIST_MMCUPOSE[@]}"; do
-                                python ./quantize_and_test/runners/eval_mmcupose.py \
+                                python ./quantize_and_test/runners/eval_float_vs_quant_mmcupose.py \
                                     --tb "${TB}" \
                                     --case "${CASE}" \
                                     --dataset "${DATASET}" \
