@@ -26,9 +26,20 @@ __pycache__/
 /raw_data/
 /datasets/
 
-# Training histories, checkpoints, SavedModels, and experiment plots
-/design_and_train/logs/
-/input_sizing_study/logs/
+# Training outputs: keep exported SavedModels, ignore other experiment artifacts.
+/design_and_train/logs/**
+!/design_and_train/logs/**/
+!/design_and_train/logs/**/saved_model/**
+/input_sizing_study/logs/**
+!/input_sizing_study/logs/**/
+!/input_sizing_study/logs/**/saved_model/**
+
+# Training checkpoints and histories outside those output directories.
+**/checkpoints/
+*.ckpt
+*.ckpt.*
+ckpt_e*
+training_history.txt
 
 # Representative inputs and generated TFLite models
 /quantize_and_test/rep_datasets/
