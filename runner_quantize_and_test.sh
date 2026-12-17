@@ -39,10 +39,10 @@ SPLIT_LIST_BASELINE=(test)
 # dataset: (mars, mmfi, mri)
 # hpid: (_set_A, _set_B)
 # quantization: (int8, int8xint16, dynamic)
-Q_TB_LIST_MD=(lstm) 
-Q_CASE_LIST_MD=(GF_woa_1tb BGF_woa_1tb)
-Q_DATASET_LIST_MD=(mars)
-Q_HPID_LIST_MD=(_set_A)
+Q_TB_LIST_MD=(lstm tcn srnn) 
+Q_CASE_LIST_MD=(GF_woa_1tb)
+Q_DATASET_LIST_MD=(mmfi)
+Q_HPID_LIST_MD=(_set_B)
 Q_QUANT_LIST_MD=(int8)
 
 # EVALUATION MD
@@ -52,22 +52,23 @@ Q_QUANT_LIST_MD=(int8)
 # dataset: (mars, mmfi, mri)
 # hpid: (_set_A, _set_B)
 # quantization: (int8, int8xint16, dynamic)
-TB_LIST_MD=(lstm) 
-CASE_LIST_MD=(GF_woa_1tb BGF_woa_1tb)
-DATASET_LIST_MD=(mars)
-HPID_LIST_MD=(_set_A)
+TB_LIST_MD=(lstm tcn srnn)  
+CASE_LIST_MD=(GF_woa_1tb)
+DATASET_LIST_MD=(mmfi)
+HPID_LIST_MD=(_set_B)
 QUANT_LIST_MD=(int8)
 
 # QUANTIZATION MMCUPOSE
 # command: ./runner_quantize_and_test.sh quantize-mmcupose
-# tb (time backbone): (lstm, tcn, srnn)
-# case (ablation case): (BGAF_wa, BGF_wa, GF_wa, BGF_woa, GF_woa, GF_woa_1tb, BGF_woa_1tb)
+# tb: srnn
+# case: BGF_woa_1tb
+SPLIT_LIST_MD=(test)  # train, val, test; seen/unseen where supported
 # dataset: (mmcupose)
 # hpid: (_set_B)
 # data_spec: (f16p64)
 # quantization: (int8, int8xint16, dynamic)
 Q_TB_LIST_MMCUPOSE=(srnn)
-Q_CASE_LIST_MMCUPOSE=(GF_woa_1tb)
+Q_CASE_LIST_MMCUPOSE=(BGF_woa_1tb)
 Q_DATASET_LIST_MMCUPOSE=(mmcupose)
 Q_HPID_LIST_MMCUPOSE=(_set_A)
 Q_DATA_SPEC_MMCUPOSE=f16p64
@@ -75,14 +76,14 @@ Q_QUANT_LIST_MMCUPOSE=(int8)
 
 # EVALUATION MMCUPOSE
 # command: ./runner_quantize_and_test.sh eval-mmcupose
-# tb (time backbone): (srnn)
-# case (ablation case): (GF_woa_1tb)
+# tb: srnn
+# case: BGF_woa_1tb
 # dataset: (mmcupose)
 # hpid: (_set_B)
 # quantization: (int8 int8xint16 dynamic)
 # split: (val, test, seen, unseen)  
 TB_LIST_MMCUPOSE=(srnn)
-CASE_LIST_MMCUPOSE=(GF_woa_1tb)
+CASE_LIST_MMCUPOSE=(BGF_woa_1tb)
 DATASET_LIST_MMCUPOSE=(mmcupose)
 HPID_LIST_MMCUPOSE=(_set_A)
 DATA_SPEC_LIST_MMCUPOSE=(f16p64)
@@ -94,13 +95,13 @@ SPLIT_LIST_MMCUPOSE=(seen unseen)
 # dataset: (mars, mmfi, mri, mmcupose)
 # data_spec: (f32p64 f16p64)
 # split: (val, test, seen, unseen)  
-DATASET_LIST_CONVERSION=(mars)
+DATASET_LIST_REP=(mars mmfi mri)
 DATA_SPEC=f32p64
 REP_SPLIT=val
 
 # SAVE REPRESENTATIVE DATASET
 if [ "$1" == "rep-data" ]; then
-    for DATASET in "${DATASET_LIST_CONVERSION[@]}"; do
+    for DATASET in "${DATASET_LIST_REP[@]}"; do
         python ./quantize_and_test/runners/save_rep_dataset.py \
                                             --dataset "${DATASET}" \
                                             --data_spec "${DATA_SPEC}" \
@@ -169,12 +170,15 @@ elif [ "$1" == "eval-md" ]; then
             for TB in "${TB_LIST_MD[@]}"; do
                 for DATASET in "${DATASET_LIST_MD[@]}"; do
                     for QUANT in "${QUANT_LIST_MD[@]}"; do
-                        python ./quantize_and_test/runners/eval_float_vs_quant_md.py \
-                            --tb "${TB}" \
-                            --case "${CASE}" \
-                            --dataset "${DATASET}" \
-                            --hpid "${HPID}" \
-                            --quantization "${QUANT}"
+                        for SPLIT in "${SPLIT_LIST_MD[@]}"; do
+                            python ./quantize_and_test/runners/eval_float_vs_quant_md.py \
+                                --tb "${TB}" \
+                                --case "${CASE}" \
+                                --dataset "${DATASET}" \
+                                --hpid "${HPID}" \
+                                --quantization "${QUANT}" \
+                                --split "${SPLIT}"
+                        done
                     done
                 done
             done
