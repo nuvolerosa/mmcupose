@@ -39,7 +39,7 @@ The tables summarize the demo procedure. **ON/OFF** refers to the switch marking
 
 ### MMWAVEICBOOST switches
 
-| Switch | Flash via USB | Operational via USB | Operational via jumper wires |
+| Switch | Flash via USB | Operational via USB | Operational via jumper wires (with STM32) |
 | --- | --- | --- | --- |
 | S1.1 | OFF | OFF | OFF |
 | S1.2 | ON | ON | ON |
@@ -61,10 +61,6 @@ The tables summarize the demo procedure. **ON/OFF** refers to the switch marking
 | Flash via USB | Closed | Open | Closed |
 | Operational via USB | Closed | Open | Open |
 | Operational via jumper wires | Closed | Open | Open |
-
-Use **Operational via jumper wires** for the STM32 communication wiring shown above. After flashing through ICBOOST, change SOP2 from closed to open and reset before running the radar.
-
-**Source numbering note:** the demo procedure repeats `S1.5` in several switch-table headers. The tables above interpret the six radar positions as S1.1-S1.6 and the twelve ICBOOST positions as S1.1-S1.12, preserving the listed ON/OFF order. Confirm that numbering against the board markings.
 
 ## 3D-printable mount
 
