@@ -6,9 +6,9 @@ mMCUpose is a mmWave-based 3D human pose estimation (HPE) system. In this reposi
 
 1. How to design and train a deep learning model for mmWave-based HPE. 
 2. The workflow for TensorFlow Lite (TFLite) quantization and evaluation.
-3. The workflow for TensorFlow Lite Micro (TFLM) profiling.
-4. The deployment project on a STM32F746G MCU.
-5. Instructions and CAD for mounting your own system. 
+3. The workflow for TensorFlow Lite Micro (TFLM) profiling. 
+4. The deployment project on a STM32F746G MCU. [--> find here](TBD) 
+5. Instructions and CAD for mounting your own system. [--> find here](https://github.com/nuvolerosa/mmcupose/tree/main/hardware) 
 
 ## Getting started
 
@@ -131,15 +131,4 @@ The study supports four groups:
 
 Calibration arrays are saved under `input_sizing_study/rep_datasets/`. Training outputs and evaluation reports are stored under `input_sizing_study/logs/mmcupose/`, grouped by study and configuration. Each evaluated model receives a `saved_model.tflite` file and an `eval.txt` report. Plots are saved under `input_sizing_study/logs/mmcupose/plots/`, using the measured `f32p64_xyzrdi` reference and IQR error bars.
 
-
-## TFLite Micro
-
-TBD
-
-## Hardware Deployment
-
-TBD
-
-## 3D-printed Case 
-
-TBD
+### TFLM profiling
