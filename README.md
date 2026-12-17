@@ -133,7 +133,7 @@ Calibration arrays are saved under `input_sizing_study/rep_datasets/`. Training 
 
 ### TFLM profiling
 
-The customized TFLite Micro submodule profiles tensor-arena allocation and operator timing on the host computer. Use the quantized `.tflite` models generated in `quantize_and_test/quant_models/`.
+Our customized TFLite Micro script profiles tensor-arena allocation and operator timing on the host computer. Use the quantized `.tflite` models generated in `quantize_and_test/quant_models/`.
 
 Install **Bazel 8.5.1** (the version pinned by the submodule) and a C++ build toolchain. Activate the TensorFlow environment for model export. From the repository root, export the models, build the profiler, and profile all exported models:
 
