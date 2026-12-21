@@ -3,9 +3,6 @@ set -e
 
 export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet:$PYTHONPATH
 
-# Naming rule: TRAIN_<parameter>, EVAL_<parameter>, REP_<parameter>.
-# Parameter order: TB, CASE, DATASET, HPID, STUDIES; then phase-specific options.
-
 # TRAIN MMCUPOSE ON INPUT-SIZING STUDY LAYOUTS
 # command: ./runner_input_sizing_study.sh train
 # tb: (lstm, tcn, srnn)
@@ -13,7 +10,7 @@ export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet:$PYTHONPATH
 # dataset: (mars)  # study data pipelines are mars-based
 # hpid: (_set_A)
 # study: (reference, time_frames, point_clouds, features)
-TRAIN_TB=srnn
+TRAIN_TB=tcn
 TRAIN_CASE=GF_woa_1tb
 TRAIN_DATASET=mars
 TRAIN_HPID=_set_A
@@ -126,7 +123,12 @@ elif [ "$1" == "eval" ]; then
 elif [ "$1" == "plot" ]; then
   # Use the measured f32p64 xyzrdi reference from the study evaluation logs.
   python ./input_sizing_study/runners/plot.py \
-    --logs-root ./input_sizing_study/logs/mmcupose
+    --logs-root ./input_sizing_study/logs/mmcupose \
+    --model-case "${EVAL_CASE}" \
+    --tb "${EVAL_TB}" \
+    --dataset "${EVAL_DATASET}" \
+    --hpid "${EVAL_HPID}" \
+    --split "${EVAL_SPLIT}"
 else
   echo "Usage: ./runner_input_sizing_study.sh [train|eval|rep-data|rep-dataset|plot]"
 fi
