@@ -3,33 +3,24 @@ set -e
 
 export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet/design_and_train:/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet${PYTHONPATH:+:$PYTHONPATH}
 
-# Parameter order: model/backbone -> case -> dataset -> hpid -> data_spec -> quantization -> split.
-# Parameters unused by a workflow are omitted.
-
-# QUANTIZATION BASELINE
-# command: ./runner_quantize_and_test.sh quantize-baseline
-# baseline: (tiny_baseline)  # large_baseline quantization is not supported
+# REPRESENTATIVE DATASET
+# command: ./runner_quantize_and_test.sh rep-data
 # dataset: (mars, mmfi, mri, mmcupose)
-# hpid: (_set_A, _set_B)
-# data_spec: f32p64
-# quantization: (int8, int8xint16, dynamic)
-Q_MODEL_LIST_BASELINE=(tiny_baseline) 
-Q_DATASET_LIST_BASELINE=(mmcupose)
-Q_HPID_LIST_BASELINE=(_set_B)
-Q_DATA_SPEC_BASELINE=f32p64
-Q_QUANT_LIST_BASELINE=(int8)
+# data_spec: (f32p64 f16p64)
+# split: (val, test, seen, unseen)  
+DATASET_LIST_REP=(mmcupose)
+DATA_SPEC=f32p64
+REP_SPLIT=val
 
 # EVALUATION BASELINE
 # command: ./runner_quantize_and_test.sh eval-baseline
-# baseline: (large_baseline, tiny_baseline)
+# baseline: (large_baseline)
 # dataset: (mars, mmcupose)
 # hpid: (_set_A, _set_B)
-# quantization: large_baseline=no_quant; tiny_baseline=(int8, int8xint16, dynamic)
 # split: (train, val, test, seen, unseen)  # seen=train subjects, unseen=new subjects, test=seen+unseen
 MODEL_LIST_BASELINE=(large_baseline)
 DATASET_LIST_BASELINE=(mars)
 HPID_LIST_BASELINE=(_set_A)
-QUANT_LIST_BASELINE=(no_quant)
 SPLIT_LIST_BASELINE=(test)
 
 # QUANTIZATION MD
@@ -60,44 +51,38 @@ QUANT_LIST_MD=(int8)
 
 # QUANTIZATION MMCUPOSE
 # command: ./runner_quantize_and_test.sh quantize-mmcupose
-# tb: srnn
-# case: BGF_woa_1tb
+# tb: tcn
+# case: GF_woa_1tb
 SPLIT_LIST_MD=(test)  # train, val, test; seen/unseen where supported
 # dataset: (mmcupose)
 # hpid: (_set_B)
 # data_spec: (f16p64)
 # quantization: (int8, int8xint16, dynamic)
-Q_TB_LIST_MMCUPOSE=(srnn)
-Q_CASE_LIST_MMCUPOSE=(BGF_woa_1tb)
+Q_TB_LIST_MMCUPOSE=(tcn)
+Q_CASE_LIST_MMCUPOSE=(GF_woa_1tb)
 Q_DATASET_LIST_MMCUPOSE=(mmcupose)
 Q_HPID_LIST_MMCUPOSE=(_set_A)
 Q_DATA_SPEC_MMCUPOSE=f16p64
+Q_CHANNELS_MMCUPOSE=xyzrdi
 Q_QUANT_LIST_MMCUPOSE=(int8)
 
 # EVALUATION MMCUPOSE
 # command: ./runner_quantize_and_test.sh eval-mmcupose
-# tb: srnn
-# case: BGF_woa_1tb
+# tb: tcn
+# case: GF_woa_1tb
 # dataset: (mmcupose)
 # hpid: (_set_B)
 # quantization: (int8 int8xint16 dynamic)
 # split: (val, test, seen, unseen)  
-TB_LIST_MMCUPOSE=(srnn)
-CASE_LIST_MMCUPOSE=(BGF_woa_1tb)
+TB_LIST_MMCUPOSE=(tcn)
+CASE_LIST_MMCUPOSE=(GF_woa_1tb)
 DATASET_LIST_MMCUPOSE=(mmcupose)
 HPID_LIST_MMCUPOSE=(_set_A)
 DATA_SPEC_LIST_MMCUPOSE=(f16p64)
+CHANNELS_MMCUPOSE=xyzrdi
 QUANT_LIST_MMCUPOSE=(int8)
 SPLIT_LIST_MMCUPOSE=(seen unseen)
 
-# REPRESENTATIVE DATASET
-# command: ./runner_quantize_and_test.sh rep-data
-# dataset: (mars, mmfi, mri, mmcupose)
-# data_spec: (f32p64 f16p64)
-# split: (val, test, seen, unseen)  
-DATASET_LIST_REP=(mars mmfi mri)
-DATA_SPEC=f32p64
-REP_SPLIT=val
 
 # SAVE REPRESENTATIVE DATASET
 if [ "$1" == "rep-data" ]; then
@@ -108,36 +93,17 @@ if [ "$1" == "rep-data" ]; then
                                             --split "${REP_SPLIT}"
     done
 
-# QUANTIZATION BASELINES
-elif [ "$1" == "quantize-baseline" ]; then
-    for BASELINE in "${Q_MODEL_LIST_BASELINE[@]}"; do
-        for DATASET in "${Q_DATASET_LIST_BASELINE[@]}"; do
-            for HPID in "${Q_HPID_LIST_BASELINE[@]}"; do
-                for QUANT in "${Q_QUANT_LIST_BASELINE[@]}"; do
-                    python quantize_and_test/runners/quantize_baseline.py \
-                        --baseline "${BASELINE}" \
-                        --dataset "${DATASET}" \
-                        --hpid "${HPID}" \
-                        --data_spec "${Q_DATA_SPEC_BASELINE}" \
-                        --quantization "${QUANT}"
-                done
-            done
-        done
-    done
-
 # EVALUATION BASELINE
 elif [ "$1" == "eval-baseline" ]; then
     for BASELINE in "${MODEL_LIST_BASELINE[@]}"; do
         for HPID in "${HPID_LIST_BASELINE[@]}"; do
             for DATASET in "${DATASET_LIST_BASELINE[@]}"; do
                 for SPLIT in "${SPLIT_LIST_BASELINE[@]}"; do
-                    for QUANT in "${QUANT_LIST_BASELINE[@]}"; do
-                        python quantize_and_test/runners/eval_float_vs_quant_baseline.py \
-                            --baseline "${BASELINE}" \
-                            --dataset "${DATASET}" \
-                            --hpid "${HPID}" \
-                            --quantization "${QUANT}" \
-                            --split "${SPLIT}"
+                    python quantize_and_test/runners/eval_float_baseline.py \
+                        --baseline "${BASELINE}" \
+                        --dataset "${DATASET}" \
+                        --hpid "${HPID}" \
+                        --split "${SPLIT}"
                     done
                 done
             done
@@ -198,6 +164,7 @@ elif [ "$1" == "quantize-mmcupose" ]; then
                             --dataset "${DATASET}" \
                             --hpid "${HPID}" \
                             --data_spec "${Q_DATA_SPEC_MMCUPOSE}" \
+                            --channels "${Q_CHANNELS_MMCUPOSE}" \
                             --quantization "${QUANT}"
                     done
                 done
@@ -220,6 +187,7 @@ elif [ "$1" == "eval-mmcupose" ]; then
                                     --dataset "${DATASET}" \
                                     --hpid "${HPID}" \
                                     --data_spec "${DATA_SPEC}" \
+                                    --channels "${CHANNELS_MMCUPOSE}" \
                                     --quantization "${QUANT}" \
                                     --split "${SPLIT}"
                             done
@@ -239,5 +207,5 @@ elif [ "$1" == "export" ]; then
 else
     echo "Usage: ./runner_quantize_and_test.sh [rep-data|quantize-baseline|quantize-md|quantize-mmcupose|eval-baseline|eval-md|eval-mmcupose|export]"
     echo "  Edit lists at top of runner_quantize_and_test.sh for baselines/cases/datasets/hpids/quants"
-    echo "  export: quant_models/*.tflite -> externals/tflite-micro/runners_mMCUNet/models/*.cpp|.h"
+    echo "  export: quant_models/*.tflite -> externals/tflite-micro/runners_mmcupose/models/*.cpp|.h"
 fi
