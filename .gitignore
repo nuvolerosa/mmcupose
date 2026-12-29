@@ -64,3 +64,4 @@ Thumbs.db
 
 # Embedded STM32 project (temporarily excluded pending licensing review)
 /embedded/
+/THIRD_PARTY_NOTICES.md
