@@ -26,9 +26,8 @@ host/
 ### Required tools
 
 1. STM32CubeIDE with the STM32F7 device support package (v1.18 is reccomended).
-2. The GNU Arm Embedded toolchain supplied by CubeIDE (`arm-none-eabi-*`).
-4. An ST-LINK connection to the STM32F746G-DISCO board.
-5. A separately flashed IWR6843 radar running the compatible TI mmWave demo.
+2. An ST-LINK connection to the STM32F746G-DISCO board.
+3. A separately flashed IWR6843 radar running the TI mmWave demo ([Out-of-Box (OOB) demo](https://www.ti.com/tool/MMWAVE-SDK)).
 
 ### Required external source trees
 
@@ -46,61 +45,21 @@ Provide these outside this application directory:
 | TI IWR6843 mmWave demo | Radar firmware and point-cloud producer | TI terms |
 | pyserial | Host serial communication | BSD-3-Clause |
 
-Use the existing full integration project under `../embedded/` as a reference
-for the expected STM32CubeIDE settings and source selection. That directory is
-not part of this application-only distribution.
 
 ## Building the firmware
 
-### Option A: use the existing local integration project
-
-This is the simplest route for development. The integration project already
-contains the CubeIDE metadata, vendor files, linker script, and external
-runtime sources.
-
-1. Open the STM32CubeIDE project at:
-
-   ```text
-   ../embedded/stm32f746g_iwr6843/
-   ```
-
-2. Import it as an existing STM32CubeIDE project.
-3. Copy the application layer into the integration project, preserving the
-   relative paths. For example:
-
-   ```bash
-   APP=/path/to/mmcupose/application
-   FW=/path/to/mmcupose/embedded/stm32f746g_iwr6843
-
-   cp "$APP/Core/main.cpp" "$FW/Core/main.cpp"
-   cp -a "$APP/Core/Cfg/." "$FW/Core/Cfg/"
-   cp -a "$APP/Core/Models/." "$FW/Core/Models/"
-   cp -a "$APP/Core/Preprocessing/." "$FW/Core/Preprocessing/"
-   cp -a "$APP/Core/Utils/." "$FW/Core/Utils/"
-   ```
-
-4. In `Core/Models/CONTROL.h`, select exactly one dataset/model pair.
-5. Choose the radar startup mode:
-   - `CONTROL_RADAR_LISTEN_ONLY=1` when the radar is already autonomous and
-     streaming;
-   - `CONTROL_RADAR_SEND_CONFIG=1` when the STM32 should configure the radar
-     through the CLI UART.
-6. Build the `Debug` or `Release` configuration in CubeIDE.
-7. Flash the resulting `IWR6843_to_F746G.elf` through ST-LINK.
-
-The current listen-only configuration expects the radar data UART at
-`460800` baud and the STM32 debug VCP at `230400` baud. The radar CLI, when
-used, is `115200` baud.
-
-### Option B: create a clean integration project
-
-To build without the local reference project:
+Firstly, create a clean integration project:
 
 1. Create a new STM32CubeIDE project for the STM32F746G-DISCO and STM32F746NGHx.
-2. Keep the CubeMX-generated ST startup, system, HAL configuration, interrupt,
+2. Keep the Cube-generated ST startup, system, HAL configuration, interrupt,
    linker, CMSIS, BSP, and utility files in that integration project.
 3. Add the application files from this directory under the same `Core/` paths.
-4. Add the external TFLM and numerical-runtime source trees separately.
+4. Add the following external source trees separately:
+   - TensorFlow Lite Micro: `tensorflow/`
+   - CMSIS-NN: `third_party/CMSIS-NN/`
+   - FlatBuffers: `third_party/flatbuffers/`
+   - gemmlowp: `third_party/gemmlowp/`
+   - ruy: `third_party/ruy/`
 5. Add include paths for the application `Core/`, TFLM root, CMSIS-NN, FlatBuffers,
    gemmlowp, ruy, CMSIS core/device headers, HAL headers, BSP headers, and font
    headers.
@@ -108,62 +67,47 @@ To build without the local reference project:
    CMSIS-NN sources. Do not add TFLM test sources or unused kernels.
 7. Define `USE_HAL_DRIVER` and `STM32F746xx`, select the STM32F7 linker script,
    and use the CubeIDE GCC Arm toolchain.
-8. Build and flash through ST-LINK.
+8. Build the firmware and flash through ST-LINK.
 
-The exact TFLM operator set is selected in `Core/Models/model_runner.cpp`.
-The mmcupose model is a TCN and uses the TCN operator resolver.
+This is the project reccomended structure:
+
+```text
+embedded/stm32f746g_iwr6843/
+├── Core/                         # application layer
+│   ├── Cfg/                      # copy application/Core/Cfg/
+│   ├── Models/                   # copy application/Core/Models/
+│   ├── Preprocessing/            # copy application/Core/Preprocessing/
+│   ├── Utils/                    # copy application/Core/Utils/
+│   ├── main.cpp                  # copy application/Core/main.cpp
+│   ├── stm32f7xx_hal_conf.h
+│   └── stm32f7xx_it.{c,h}
+├── Core/Startup/                 # CubeIDE-generated startup files
+├── Drivers/
+│   ├── BSP/STM32746G-Discovery/  # Discovery board and LCD support
+│   ├── CMSIS/                    # Arm CMSIS and STM32 device headers
+│   └── STM32F7xx_HAL_Driver/     # STM32 HAL headers and sources
+├── Utilities/
+│   └── Fonts/                    # LCD font tables
+├── tensorflow/                   # TensorFlow Lite Micro sources
+├── third_party/
+│   ├── CMSIS-NN/                 # Include/ and required Source/
+│   ├── flatbuffers/              # FlatBuffers headers
+│   ├── gemmlowp/                 # gemmlowp headers
+│   └── ruy/                      # ruy headers and sources
+├── .project                      # STM32CubeIDE metadata
+├── .cproject                     # STM32CubeIDE build settings
+├── STM32F746NGHx_FLASH.ld        # linker script
+└── host/
+    └── cfg/                      # optional radar configuration files
 
 ## Radar setup
 
-The application does not include TI radar firmware. Flash the compatible
-IWR6843 firmware separately, put the radar in functional mode, and connect the
-radar data UART to STM32 UART7. For autonomous operation, use the corresponding
-TI configuration/autostart image and leave `CONTROL_RADAR_LISTEN_ONLY=1`.
+The application does not include TI radar firmware. We use [Out-of-Box (OOB) demo](https://www.ti.com/tool/MMWAVE-SDK) to flash IWR6843 with our custom configuration before connecting with the microcontroller.
 
-If the STM32 sends the configuration, select `CONTROL_RADAR_SEND_CONFIG=1`,
-connect the CLI UART to USART6, and ensure the radar CLI is wired separately
-from the data UART.
-
-## Host-side tools
-
-Create a virtual environment and install only the host dependency:
-
-```bash
-cd /path/to/mmcupose
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r application/host/requirements.txt
-```
-
-List serial ports:
-
-```bash
-python3 application/host/collect_pc.py --list-ports
-```
-
-Parse radar frames without forwarding them to the STM32:
-
-```bash
-python3 application/host/collect_pc.py \
-  --radar-data /dev/ttyACM1 \
-  --radar-only
-```
-
-Forward radar frames to the STM32 VCP:
-
-```bash
-python3 application/host/collect_pc.py \
-  --radar-data /dev/ttyACM1 \
-  --stm32 /dev/ttyACM0
-```
-
-The default host settings are radar data `460800` baud and STM32 VCP
-`230400` baud. Use `--radar-data-baud` if the radar firmware uses a different
-configured data rate.
 
 ## Validation checklist
 
-After flashing:
+After flashing the microcontroller:
 
 1. Confirm the STM32 reports the selected dataset and tensor arena size.
 2. Confirm `Listening on data UART (UART7)...` appears.
@@ -173,9 +117,3 @@ After flashing:
 6. If the radar is autonomous, verify the radar itself is streaming before
    diagnosing the STM32 application.
 
-## Reproducibility note
-
-Record the versions of STM32CubeF7, TFLM, CMSIS-NN, the TI radar firmware,
-CubeIDE, and the selected model when publishing measurements. The application
-source alone is not sufficient to reproduce a binary without those external
-components and their build settings.
