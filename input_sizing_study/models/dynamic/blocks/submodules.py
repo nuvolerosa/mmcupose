@@ -52,55 +52,6 @@ class GlobalPointNet(tf.keras.Model):
         return seq_features
 
 
-# GlobalSimpleRNN x3
-class GlobalSimpleRNNx3(tf.keras.Model):
-    def __init__(self, _anchor=True):
-        super().__init__()
-        self.rnn1 = layers.SimpleRNN(64, return_sequences=True, return_state=False, stateful=False, unroll=True)
-        self.rnn2 = layers.SimpleRNN(64, return_sequences=True, return_state=False, stateful=False, unroll=True)
-        self.rnn3 = layers.SimpleRNN(64, return_sequences=True, return_state=False, stateful=False, unroll=True)
-        self._anchor = _anchor
-        if self._anchor:
-            self.fc1 = layers.Dense(16, activation='relu')
-            self.fc2 = layers.Dense(2)
-
-    def call(self, x, training=False):
-        x = self.rnn1(x, training=training)
-        x = self.rnn2(x, training=training)
-        x = self.rnn3(x, training=training)
-        g_vec = x
-        if self._anchor:
-            x = self.fc1(x)
-            g_loc = self.fc2(x)
-            return g_vec, g_loc
-        return g_vec
-
-
-# GlobalSimpleRNN (1 layer)
-class GlobalSimpleRNN(tf.keras.Model):
-    def __init__(self, _anchor=True):
-        super().__init__()
-        self.rnn1 = layers.SimpleRNN(
-            64,
-            return_sequences=True,
-            return_state=False,
-            stateful=False,
-            unroll=True
-        )
-        self._anchor = _anchor
-        if self._anchor:
-            self.fc1 = layers.Dense(16, activation='relu')
-            self.fc2 = layers.Dense(2)
-
-    def call(self, x, training=False):
-        x = self.rnn1(x, training=training)
-        g_vec = x
-        if self._anchor:
-            x = self.fc1(x)
-            g_loc = self.fc2(x)
-            return g_vec, g_loc
-        return g_vec
-
 # GlobalTCN
 class GlobalTCN(tf.keras.Model):
     def __init__(self, _anchor = True):

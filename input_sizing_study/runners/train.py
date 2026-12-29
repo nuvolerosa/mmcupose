@@ -32,7 +32,7 @@ from design_and_train.utils.training import (DEFAULT_SEED, select_features, make
 
 # Parse arguments ============================================================================================================
 parser = argparse.ArgumentParser()
-parser.add_argument("--tb", choices=["tcn", "srnn"], required=True)
+parser.add_argument("--tb", choices=["tcn"], required=True)
 parser.add_argument("--case", type=str, required=True)
 parser.add_argument("--study", type=str, required=True)
 parser.add_argument("--data_spec", type=str, required=True)
@@ -112,21 +112,6 @@ if tb == "tcn":
         _loss   = hp_cfg["loss_function"],
     )
     _ = model(dummy_input)
-elif tb == "srnn":
-    from models.dynamic.mmmesh_SRNN import MmMeshPredictorTF
-    model = MmMeshPredictorTF(
-        _base   = ablation_case["base"],
-        _global = ablation_case["global"],
-        _anchor = ablation_case["anchor"],
-        _fusion = ablation_case["fusion"],
-        _att    = ablation_case["att"],
-        _rnn    = ablation_case["rnn"],
-        _njoint = njoint,
-        _loss   = hp_cfg["loss_function"],
-    )
-    _ = model(dummy_input)
-else:
-    raise ValueError(f"Unknown tb {tb!r}; expected 'tcn' or 'srnn'")
 model.summary()
 
 # Restore or create checkpoints ==============================================================================================

@@ -1,5 +1,5 @@
-# Flag sets for the study SRNN and TCN predictors.
-# rnn=True selects three SRNN layers; rnn=False selects one. TCN always uses two blocks.
+# Flag sets for the study TCN predictor.
+# The legacy rnn flag distinguishes cases; TCN always uses two blocks.
 # att directly describes whether GlobalPointNet uses attention.
 
 def cases(case):
@@ -18,7 +18,7 @@ def cases(case):
         "rnn": False,
     }
     if case == "BGAF_wa":
-        # BGAF_wa srnnx3
+        # BGAF_wa tcnx2
         ablation_case["base"]   = True
         ablation_case["global"] = True
         ablation_case["anchor"] = True
@@ -26,7 +26,7 @@ def cases(case):
         ablation_case["att"]    = True
         ablation_case["rnn"]    = True
     if case == "BGF_wa":
-        # BGF_wa srnnx3
+        # BGF_wa tcnx2
         ablation_case["base"]   = True
         ablation_case["global"] = True
         ablation_case["anchor"] = False
@@ -34,7 +34,7 @@ def cases(case):
         ablation_case["att"]    = True
         ablation_case["rnn"]    = True
     if case == "GF_wa":
-        # GF_wa srnnx3
+        # GF_wa tcnx2
         ablation_case["base"]   = False
         ablation_case["global"] = True
         ablation_case["anchor"] = False
@@ -42,7 +42,7 @@ def cases(case):
         ablation_case["att"]    = True
         ablation_case["rnn"]    = True
     if case == "GF_woa":
-        # GF_woa srnnx3
+        # GF_woa tcnx2
         ablation_case["base"]   = False
         ablation_case["global"] = True
         ablation_case["anchor"] = False
@@ -50,7 +50,7 @@ def cases(case):
         ablation_case["att"]    = False
         ablation_case["rnn"]    = True
     if case == "BGF_woa":
-        # BGF_woa srnnx3
+        # BGF_woa tcnx2
         ablation_case["base"]   = True
         ablation_case["global"] = True
         ablation_case["anchor"] = False
@@ -58,7 +58,7 @@ def cases(case):
         ablation_case["att"]    = False
         ablation_case["rnn"]    = True
     if case == "BGF_woa_1tb":
-        # BGF_woa srnnx1
+        # BGF_woa tcnx2
         ablation_case["base"]   = True
         ablation_case["global"] = True
         ablation_case["anchor"] = False
@@ -66,7 +66,7 @@ def cases(case):
         ablation_case["att"]    = False
         ablation_case["rnn"]    = False
     if case == "GF_woa_1tb":
-        # GF_woa srnnx1
+        # GF_woa tcnx2
         ablation_case["base"]   = False
         ablation_case["global"] = True
         ablation_case["anchor"] = False

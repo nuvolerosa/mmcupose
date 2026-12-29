@@ -14,7 +14,6 @@ _STUDY_ROOT = Path(__file__).resolve().parents[1]
 
 _BACKBONE_MODULES = {
     "tcn": "qc_tcn",
-    "srnn": "qc_srnn",
 }
 
 

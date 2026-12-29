@@ -111,21 +111,6 @@ class AnchorVoxelNet_separable(tf.keras.Model):
         return x
 
 
-#AnchorSimpleRNN
-class AnchorSimpleRNN(tf.keras.Model):
-    def __init__(self):
-        super().__init__()
-        self.rnn = layers.SimpleRNN(
-            64,
-            return_sequences=True,
-            return_state=False,
-            stateful=False,
-            unroll=True
-        )
-
-    def call(self, x, training=False):
-        return self.rnn(x)
-
 # AnchorTCN
 class AnchorTCN(tf.keras.Model):
     def __init__(self):
@@ -142,7 +127,7 @@ class AnchorTCN(tf.keras.Model):
 
 # AnchorModule
 class AnchorModule(tf.keras.Model):
-    def __init__(self, rnn = 'srnn'):
+    def __init__(self, rnn = 'tcn'):
 
         super().__init__()
         work_dir                = os.getcwd()
@@ -151,8 +136,6 @@ class AnchorModule(tf.keras.Model):
         self.avoxel             = AnchorVoxelNet_separable()
         if rnn == 'tcn':
             self.arnn   = AnchorTCN()
-        if rnn == 'srnn':
-            self.arnn   = AnchorSimpleRNN()
 
     @staticmethod
     def TFLM_gather_batch_1(params, indices):

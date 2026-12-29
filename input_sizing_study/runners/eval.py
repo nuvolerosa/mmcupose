@@ -27,7 +27,7 @@ STUDY_ROOT = Path(ROOT)
 
 # parse arguments ============================================================================================================
 parser = argparse.ArgumentParser()
-parser.add_argument("--tb", choices=["tcn", "srnn"], required=True)
+parser.add_argument("--tb", choices=["tcn"], required=True)
 parser.add_argument("--case", type=str, required=True)
 parser.add_argument("--study", choices=["reference", "time_frames", "point_clouds", "features"], required=True)
 parser.add_argument("--data_spec", type=str, required=True)

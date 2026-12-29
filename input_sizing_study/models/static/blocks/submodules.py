@@ -1,27 +1,9 @@
-"""Inference blocks shared by the GF SRNN and two-layer TCN study graphs."""
+"""Inference blocks used by the GF two-layer TCN study graph."""
 
 import tensorflow as tf
 from tensorflow.keras import layers
 
 from models.static.blocks.basic_units import TCNBlock
-
-
-class GlobalSimpleRNN(tf.keras.Model):
-    """Extract temporal features with one unrolled 64-unit SRNN."""
-
-    def __init__(self):
-        super().__init__()
-        self.rnn = layers.SimpleRNN(
-            64,
-            return_sequences=True,
-            return_state=False,
-            stateful=False,
-            unroll=True,
-        )
-
-    def call(self, x, training=False):
-        """Return a 64-dimensional feature vector for every frame."""
-        return self.rnn(x, training=training)
 
 
 class GlobalTCN(tf.keras.Model):
