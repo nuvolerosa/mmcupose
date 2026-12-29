@@ -99,6 +99,7 @@ embedded/stm32f746g_iwr6843/
 ├── STM32F746NGHx_FLASH.ld        # linker script
 └── host/
     └── cfg/                      # optional radar configuration files
+```
 
 ## Radar setup
 
