@@ -5,9 +5,9 @@ export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet:$PYTHONPATH
 
 # TRAIN MMCUPOSE ON INPUT-SIZING STUDY LAYOUTS
 # command: ./runner_input_sizing_study.sh train
-# tb: (lstm, tcn, srnn)
+# tb: tcn
 # case: (BGAF_wa, BGF_wa, GF_wa, GF_woa, BGF_woa, GF_woa_1tb, BGF_woa_1tb)
-# dataset: (mars)  # study data pipelines are mars-based
+# dataset: (mars)  
 # hpid: (_set_A)
 # study: (reference, time_frames, point_clouds, features)
 TRAIN_TB=tcn
@@ -18,11 +18,10 @@ TRAIN_STUDIES=(reference time_frames point_clouds features)
 TRAIN_REPEATS=10
 
 # EVALUATION
-# Same parameter names and order as TRAIN_*, using the EVAL_* prefix.
 # command: ./runner_input_sizing_study.sh eval
 # study: (reference, time_frames, point_clouds, features)
 # split: (train, val, test)
-EVAL_TB=srnn
+EVAL_TB=tcn
 EVAL_CASE=GF_woa_1tb
 EVAL_DATASET=mars
 EVAL_HPID=_set_A
@@ -35,6 +34,7 @@ POINT_CLOUDS_SPECS=(f32p32 f32p16 f32p8)
 FEATURES_SPECS=(xyz xyzr xyzd xyzi xyzrd xyzri xyzdi)
 
 # REPRESENTATIVE DATASETS (INT8 calibration)
+# command: ./runner_input_sizing_study.sh eval rep-data
 # data_spec: (f32p64, f16p64, f8p64, f4p64, f32p32, f32p16, f32p8)
 # channels: (xyzrdi, xyzrd, xyzri, xyzdi, xyzr, xyzd, xyzi, xyz)
 REP_DATASET=mars
@@ -119,16 +119,6 @@ elif [ "$1" == "eval" ]; then
       done
     done
   done
-
-elif [ "$1" == "plot" ]; then
-  # Use the measured f32p64 xyzrdi reference from the study evaluation logs.
-  python ./input_sizing_study/runners/plot.py \
-    --logs-root ./input_sizing_study/logs/mmcupose \
-    --model-case "${EVAL_CASE}" \
-    --tb "${EVAL_TB}" \
-    --dataset "${EVAL_DATASET}" \
-    --hpid "${EVAL_HPID}" \
-    --split "${EVAL_SPLIT}"
 else
   echo "Usage: ./runner_input_sizing_study.sh [train|eval|rep-data|rep-dataset|plot]"
 fi
