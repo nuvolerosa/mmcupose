@@ -1,29 +1,14 @@
 # mmcupose application layer
 
-This directory contains the application-owned part of the STM32F746G/IWR6843
-pose-estimation demo. It is intentionally separate from the vendor integration
-project in `../embedded/`.
+This directory contains the application-specific source code for the STM32F746G/IWR6843 human pose estimation system. It is not a standalone STM32CubeIDE project and requires an STM32F746G-DISCO integration project providing the necessary hardware support and third-party dependencies.
 
-The files in this directory are distributed under the repository MIT License.
-They include the radar protocol code, preprocessing pipeline, model runner,
-LCD visualization, model arrays, dataset configuration, and host-side utilities.
+The directory includes:
+- Radar communication protocol and configuration.
+- Point-cloud preprocessing pipeline.
+- Model runner and model arrays.
+- LCD visualization.
 
-## Important licensing boundary
-
-This directory does **not** redistribute the following external components:
-
-- STM32CubeF7 HAL, BSP, CMSIS device files, startup files, linker scripts, or
-  STM32 utilities;
-- Arm CMSIS-NN;
-- TensorFlow Lite Micro;
-- FlatBuffers, gemmlowp, or ruy;
-- the TI IWR6843 mmWave firmware;
-- the Python `pyserial` package itself.
-
-Those dependencies retain their own licenses and must be obtained separately.
-The MIT license in this directory applies only to the files actually present
-here. Do not copy the vendor-generated STM32 files into this directory and
-relicense them as MIT.
+The following instructions describe how to integrate the application-specific files and required dependencies into an STM32CubeIDE project to obtain firmware that can be compiled and flashed onto the target MCU.
 
 ## Directory contents
 
@@ -35,27 +20,13 @@ Core/
   Preprocessing/           Point-cloud transformation and padding pipeline
   Utils/                   UART, LCD, error, and SRAM helper code
 host/
-  collect_pc.py            Host radar point-cloud bridge
   cfg/                     Radar configuration files
-  requirements.txt         Host Python dependencies
-LICENSE                    MIT License for this application layer
 ```
-
-The generated model arrays under `Core/Models/` are project-owned artifacts and
-are covered by the repository MIT License. They are not TensorFlow Lite Micro
-source code.
-
-## What is required to build
-
-The application layer is deliberately source-only; it is not a standalone
-CubeIDE project. A build requires an STM32F746G-DISCO integration project that
-provides the hardware and third-party files listed below.
 
 ### Required tools
 
-1. STM32CubeIDE with the STM32F7 device support package.
+1. STM32CubeIDE with the STM32F7 device support package (v1.18 is reccomended).
 2. The GNU Arm Embedded toolchain supplied by CubeIDE (`arm-none-eabi-*`).
-3. Python 3.10 or newer for the host tools.
 4. An ST-LINK connection to the STM32F746G-DISCO board.
 5. A separately flashed IWR6843 radar running the compatible TI mmWave demo.
 
