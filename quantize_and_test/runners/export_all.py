@@ -46,7 +46,7 @@ def _array_name_for(tflite_path: Path, src_root: Path) -> str:
 
     prefixes: list[str] = []
     if family == "baselines":
-        # baselines/<tiny|large>_baseline/<quant>/…
+        # baselines/<model>/<quant>/…
         if len(rel_parts) >= 2:
             prefixes.append(rel_parts[1])
     elif family == "model_design":

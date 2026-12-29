@@ -206,7 +206,7 @@ elif [ "$1" == "export" ]; then
 
 # END OF CASES
 else
-    echo "Usage: ./runner_quantize_and_test.sh [rep-data|quantize-baseline|quantize-md|quantize-mmcupose|eval-baseline|eval-md|eval-mmcupose|export]"
+    echo "Usage: ./runner_quantize_and_test.sh [rep-data|quantize-md|quantize-mmcupose|eval-baseline|eval-md|eval-mmcupose|export]"
     echo "  Edit lists at top of runner_quantize_and_test.sh for baselines/cases/datasets/hpids/quants"
     echo "  export: quant_models/*.tflite -> externals/tflite-micro/runners_mmcupose/models/*.cpp|.h"
 fi

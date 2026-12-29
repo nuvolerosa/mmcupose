@@ -67,7 +67,7 @@ HPID_LIST_BASELINE=(_set_A)
 | `TB_LIST_*` | Temporal backbones: `lstm`, `tcn`, or `srnn` for MD; only `tcn` for MMCUPOSE. |
 | `CASE_LIST_*` | Architecture variants for MD; only `GF_woa_1tb` for MMCUPOSE. |
 | `DATA_SPEC_*` | Input dimensions; for example, `f16p64` means 16 frames × 64 points. |
-| `BASELINE_LIST` | Baseline architectures: `large_baseline` or `tiny_baseline`. |
+| `BASELINE_LIST` | Baseline architecture: `large_baseline`. |
 | `REPEATS` | Number of training invocations, each resuming from the previous checkpoint. |
 
 \* placeholder for BASELINE, MD, or MMCUPOSE.
@@ -85,7 +85,6 @@ Use `runner_quantize_and_test.sh`. Set its training identifiers to match the Sav
 | Command | Purpose |
 | --- | --- |
 | `bash runner_quantize_and_test.sh rep-data` | Save representative inputs for quantization calibration. |
-| `bash runner_quantize_and_test.sh quantize-baseline` | Convert selected baseline models to TFLite. |
 | `bash runner_quantize_and_test.sh quantize-md` | Convert selected model design configurations to TFLite. |
 | `bash runner_quantize_and_test.sh quantize-mmcupose` | Convert selected mmcupose models to TFLite. |
 | `bash runner_quantize_and_test.sh eval-baseline` | Evaluate selected baseline models. |
@@ -98,7 +97,7 @@ We report here the new parameters used in this phase. For all parameters listed 
 
 | Parameter | Purpose |
 | --- | --- |
-| `QUANT_LIST_*` | Quantization modes: `int8`, `int8xint16`, or `dynamic`. Use `no_quant` for large-baseline float evaluation. |
+| `QUANT_LIST_*` | Quantization modes: `int8`, `int8xint16`, or `dynamic`. |
 | `SPLIT_LIST_*` | Dataset splits used for evaluation, such as `test`, `seen`, or `unseen`, where supported. |
 | `REP_SPLIT` | Split supplying calibration samples (mars, mri, mmfi supports `train`, `val`, `test`. mmcupose further supports `seen` and `unseen`). |
 

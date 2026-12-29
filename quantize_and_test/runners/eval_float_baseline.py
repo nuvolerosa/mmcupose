@@ -44,7 +44,7 @@ train_root  = (REPO_ROOT / cfg.train_root.strip("/"))
 fp32_model_path     = (train_root / dataset / hpid / "saved_model")
 
 model_stem          = train_cfg['train_id']+baseline+hpid
-log_file            = (QUANTIZE_AND_TEST_ROOT / 'logs_int' / 'baselines' / baseline / quantization / f"{model_stem}_{split}.txt")
+log_file            = (QUANTIZE_AND_TEST_ROOT / 'logs_int' / 'baselines' / baseline / f"{model_stem}_{split}.txt")
 
 # Build dataset ========================================================================================================
 motion_dataset  = TfDatasetGenerator(cfg.data_info, data_root, cfg.data_prefix, cfg.pipeline)
@@ -67,7 +67,7 @@ log = build_keras_eval_log(
     dataset=f"{dataset}_{split}",
     hyperp_train_id=hpid,
     train_id=train_cfg["train_id"],
-    model_id=model_id,
+    model_id=baseline,
     fp32_model_path=fp32_model_path,
     n_keypoints=len(cfg.keypoints_involved),
     n_params=n_params,
