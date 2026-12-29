@@ -10,7 +10,7 @@ mMCUpose is a mmWave-based 3D human pose estimation (HPE) system. In this reposi
 4. The deployment project on a STM32F746G MCU. [--> find here](TBD) 
 5. Instructions and CAD for mounting your own system. [--> find here](https://github.com/nuvolerosa/mmcupose/tree/main/hardware) 
 
-Check out mMCUpose demo on [Youtube](https://youtu.be/FmTUQWY3xDs)!
+Check out mMCUpose demo on [Youtube](https://youtu.be/Ts2RyHDwH6w)!
 
 ## Getting started
 
@@ -61,8 +61,8 @@ HPID_LIST_BASELINE=(_set_A)
 | --- | --- |
 | `DATASET_LIST_*` | Datasets to train on, such as `mars`, `mri`, or `mmfi`, where supported. |
 | `HPID_LIST_*` | Hyperparameter configurations, such as `_set_A` or `_set_B`. |
-| `TB_LIST_*` | Temporal backbones: `lstm`, `tcn`, or `srnn`. Applies to MD and MMCUPOSE. |
-| `CASE_LIST_*` | Architecture variants, such as `GF_woa_1tb`. Applies to MD and MMCUPOSE. |
+| `TB_LIST_*` | Temporal backbones: `lstm`, `tcn`, or `srnn` for MD; only `tcn` for MMCUPOSE. |
+| `CASE_LIST_*` | Architecture variants for MD; only `GF_woa_1tb` for MMCUPOSE. |
 | `DATA_SPEC_*` | Input dimensions; for example, `f16p64` means 16 frames × 64 points. |
 | `BASELINE_LIST` | Baseline architectures: `large_baseline` or `tiny_baseline`. |
 | `REPEATS` | Number of training invocations, each resuming from the previous checkpoint. |
