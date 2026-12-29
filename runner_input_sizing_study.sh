@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
-export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet:$PYTHONPATH
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd -- "$REPO_ROOT"
+export PYTHONPATH="$REPO_ROOT/design_and_train:$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 
 # TRAIN MMCUPOSE ON INPUT-SIZING STUDY LAYOUTS
 # command: ./runner_input_sizing_study.sh train

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
-export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet/design_and_train:/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet${PYTHONPATH:+:$PYTHONPATH}
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd -- "$REPO_ROOT"
+export PYTHONPATH="$REPO_ROOT/design_and_train:$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 
 # REPRESENTATIVE DATASET
 # command: ./runner_quantize_and_test.sh rep-data
@@ -104,7 +106,6 @@ elif [ "$1" == "eval-baseline" ]; then
                         --dataset "${DATASET}" \
                         --hpid "${HPID}" \
                         --split "${SPLIT}"
-                    done
                 done
             done
         done

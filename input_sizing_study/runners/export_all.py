@@ -2,7 +2,7 @@
 """Export all input-study .tflite files to TFLM C++ arrays and headers.
 
 Source: input_sizing_study/logs/mmcupose/.
-Destination: externals/tflite-micro/runners_mMCUNet/models/input_sizing_study/.
+Destination: externals/tflite-micro/runners_mmcupose/models/input_sizing_study/.
 Run directories are mirrored, with concise filenames such as
 ``time_frame_GF_woa_1tb_tcn_f8p64.h``. Existing flatbuffer bytes are embedded
 unchanged; no model construction, quantization, or evaluation is performed.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 REPO_ROOT           = Path(__file__).resolve().parents[2]
 DEFAULT_SRC_ROOT    = REPO_ROOT / "input_sizing_study" / "logs" / "mmcupose"
-TFLM_RUNNER_ROOT    = REPO_ROOT / "externals" / "tflite-micro" / "runners_mMCUNet"
+TFLM_RUNNER_ROOT    = REPO_ROOT / "externals" / "tflite-micro" / "runners_mmcupose"
 DEFAULT_DST_ROOT    = TFLM_RUNNER_ROOT / "models" / "input_sizing_study"
 STUDY_NAMES         = {
     "reference": "reference",

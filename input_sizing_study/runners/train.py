@@ -65,7 +65,7 @@ feat_idxs       = feature_indices(channels)
 in_channels     = len(feat_idxs)
 
 # define paths ================================================================================================================
-work_dir    = os.getcwd()
+work_dir    = REPO_ROOT
 
 study_dir   = "reference" if study_name == "reference" else f"{study_name}_ablation"
 train_root  = (work_dir + cfg.train_root + study_dir + "/" + case + "/" + tb + "/" + dataset + "/" + hpid + "/" + f"{data_spec}_{channels}")

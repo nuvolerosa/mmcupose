@@ -25,6 +25,7 @@ Creating the conda environment:
 
 ```
 conda env create -f environments/tf214_gpu.yml
+conda activate tf214_gpu
 ```
 
 The research training environment uses TensorFlow 2.14; TFLite Micro profiling additionally requires Bazel and a C++ build toolchain.
@@ -33,9 +34,11 @@ The research training environment uses TensorFlow 2.14; TFLite Micro profiling a
 
 We use the dataset preparation tools provided by [mwpose3d](https://github.com/barrydoooit/mwpose3d) for **MARS**, **mRI**, and **MMFi**. Refer to its [public dataset preparation guide](https://github.com/nuvolerosa/mmcupose/blob/main/externals/mwpose3d/docs/DATASET_PREPERATION.md) for download links, raw data layout, and preprocessing options. Credit for the original datasets belongs to their respective authors; `mwpose3d` provides the conversion tools.
 
+The default pipelines look for prepared data under `externals/mwpose3d/data/`: `mars/woutlier/`, `mri/`, `mmfi/`, or `mmcupose/`, depending on the selected dataset. Prepare or link your datasets there before training or evaluation; cloning does not download the data.
+
 ## Training and testing with the shell runners
 
-All python scripts can be launched from the repository root in the appropriate Python environment using three shell scripts. Each runner accepts a command as its first argument. Experiment options are edited in the arrays and variables at the top of the script, rather than appended as shell command arguments. Lists run sequentially over their selected combinations.
+Use the three shell scripts in the appropriate Python environment. Each launcher resolves the repository root from its own location, so it can also be called by absolute path from another directory. Each runner accepts a command as its first argument. Experiment options are edited in the arrays and variables at the top of the script, rather than appended as shell command arguments. Lists run sequentially over their selected combinations.
 
 ### Training
 
@@ -69,7 +72,11 @@ HPID_LIST_BASELINE=(_set_A)
 
 \* placeholder for BASELINE, MD, or MMCUPOSE.
 
-**Migration requirements:** replace the old workstation-specific `PYTHONPATH` with a path derived from the repository root (pip installable is WIP). 
+No package installation or manual `PYTHONPATH` setup is required. Python runners resolve their imports, data paths, and output paths relative to this repository. For example:
+
+```bash
+bash /path/to/mmcupose/runner_quantize_and_test.sh eval-md
+```
 
 ### Quantization and evaluation
 

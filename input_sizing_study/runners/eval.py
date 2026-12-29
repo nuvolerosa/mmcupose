@@ -50,7 +50,7 @@ seed        = int(args.seed)
 set_global_seed(seed)
 
 study_dir   = "reference" if study_name == "reference" else f"{study_name}_ablation"
-work_dir    = os.getcwd()
+work_dir    = REPO_ROOT
 
 # Evaluate the single layout selected by the Bash runner.
 # load cfg =====================================================================================================================

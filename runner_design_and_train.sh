@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -e
 
-export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet/design_and_train:/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet${PYTHONPATH:+:$PYTHONPATH}
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd -- "$REPO_ROOT"
+export PYTHONPATH="$REPO_ROOT/design_and_train:$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
 
 # TRAIN BASELINES
 # command: ./runner_design_and_train.sh train-baseline
@@ -34,7 +36,7 @@ HPID_LIST_MD=(_set_A)
 TB_LIST_MMCUPOSE=(tcn)
 CASE_LIST_MMCUPOSE=(GF_woa_1tb)
 DATASET_LIST_MMCUPOSE=(mmcupose)
-HPID_LIST_MMCUPOSE=(set_B)
+HPID_LIST_MMCUPOSE=(_set_B)
 DATA_SPEC_MMCUPOSE=f16p64
 CHANNELS_MMCUPOSE=xyzrdi
 

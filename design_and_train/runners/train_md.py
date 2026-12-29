@@ -4,6 +4,8 @@
 import os
 import sys
 ROOT    = os.path.abspath(os.path.join(os.path.dirname(__file__), "../"))
+REPO_ROOT   = os.path.dirname(ROOT)
+sys.path.insert(0, REPO_ROOT)
 sys.path.insert(0, ROOT)
 # import libraris
 import time
@@ -40,7 +42,7 @@ train_cfg   = cfg.train_cfg
 hp_cfg      = cfg.hyperp_train_cfg
 
 # Write file names ==============================================================================================================================
-work_dir    = os.getcwd()
+work_dir    = REPO_ROOT
 
 data_root   = work_dir + cfg.data_root
 train_root  = work_dir + cfg.train_root + case + '/' + tb + '/' + dataset + '/' + hpid

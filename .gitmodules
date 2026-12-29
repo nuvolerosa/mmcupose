@@ -1,6 +1,6 @@
 [submodule "externals/tflite-micro"]
 	path = externals/tflite-micro
-	url = git@github.com:nuvolerosa/tflite-micro.git
+	url = https://github.com/nuvolerosa/tflite-micro.git
 [submodule "externals/mwpose3d"]
 	path = externals/mwpose3d
 	url = https://github.com/barrydoooit/mwpose3d.git

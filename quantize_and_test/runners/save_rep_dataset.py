@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -41,8 +40,7 @@ feat_idxs = tuple("xyzrdi".index(channel) for channel in channels)
 data_cfg    = load_dataset_config(dataset, split=split, data_spec=data_spec)
 
 # set paths ============================================================================================================
-work_dir        = Path(os.getcwd())
-data_root       = str(work_dir / data_cfg.data_root.lstrip("/"))
+data_root       = str(REPO_ROOT / data_cfg.data_root.lstrip("/"))
 rep_data_dir    = QUANTIZE_AND_TEST_ROOT / "rep_datasets"
 out_path        = rep_data_dir / f"{dataset}_{data_spec}_{channels}.npy"
 

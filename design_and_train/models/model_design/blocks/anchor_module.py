@@ -167,8 +167,8 @@ class AnchorModule(tf.keras.Model):
     def __init__(self, rnn = 'lstm'):
 
         super().__init__()
-        work_dir                = os.getcwd()
-        self.template_points    = np.load(work_dir+'/design_and_train/models/model_design/blocks/template_points.npy') # template_points.shape = (9, 3, 3, 3)
+        template_path           = os.path.join(os.path.dirname(__file__), "template_points.npy")
+        self.template_points    = np.load(template_path) # template_points.shape = (9, 3, 3, 3)
         self.apointnet          = AnchorPointNet()
         self.avoxel             = AnchorVoxelNet_separable()
         if rnn == 'lstm':
