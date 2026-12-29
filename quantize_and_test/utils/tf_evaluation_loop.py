@@ -33,15 +33,24 @@ def tf_evaluation_loop(
     return mpjpe_stats, pmpjpe_stats, mae_stats
 
 
-def paired_evaluation_loop(dynamic_model, interpreter, tf_dataset_test):
-    """Evaluate final-frame metrics for both models on each batch exactly once."""
+def paired_evaluation_loop(
+    dynamic_model,
+    interpreter,
+    tf_dataset_test,
+    feature_indices: tuple[int, ...] | list[int] | None = None,
+):
+    """Evaluate both models on identical inputs, optionally selecting channels once."""
     from quantize_and_test.utils.metrics import last_frame_mae, mpjpe, pampjpe, statistics
     from quantize_and_test.utils.tflite_evaluation_loop import run_tflite_inference
+    from design_and_train.utils.training import select_features
 
     tf_values   = [[], [], []]
     tfl_values  = [[], [], []]
+    idxs        = None if feature_indices is None else tuple(feature_indices)
 
     for batch in tf_dataset_test:
+        if idxs is not None:
+            batch = select_features(batch, idxs)
         inputs      = batch["input"]
         target      = batch["target"]
         tf_pred     = dynamic_model(inputs, training=False)

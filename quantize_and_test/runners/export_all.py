@@ -16,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SRC_ROOT = REPO_ROOT / "quantize_and_test" / "quant_models"
 DEFAULT_DST_ROOT = (
-    REPO_ROOT / "externals" / "tflite-micro" / "runners_mMCUNet" / "models"
+    REPO_ROOT / "externals" / "tflite-micro" / "runners_mmcupose" / "models"
 )
 
 _INVALID_C_IDENT = re.compile(r"[^0-9a-zA-Z_]")
@@ -122,9 +122,11 @@ def export_all(
         return 0, 0, 0
 
     if clean:
+        # Input-study arrays are managed by its separate exporter.
         generated_files = sorted(
             path for path in dst_root.rglob("*")
             if path.is_file() and path.suffix in {".cpp", ".c", ".h"}
+            and path.relative_to(dst_root).parts[0] != "input_sizing_study"
         )
         for path in generated_files:
             path.unlink()
@@ -176,7 +178,7 @@ def main() -> int:
         f"Done: {total} model(s), {written} exported, {skipped} skipped"
     )
 
-    registry_script = REPO_ROOT / "externals/tflite-micro/runners_mMCUNet/generate_models_registry.py"
+    registry_script = REPO_ROOT / "externals/tflite-micro/runners_mmcupose/generate_models_registry.py"
     if registry_script.is_file():
         import subprocess
 
@@ -184,7 +186,7 @@ def main() -> int:
             [sys.executable, str(registry_script)],
             check=True,
         )
-        print("Regenerated externals/tflite-micro/runners_mMCUNet/models_registry.h")
+        print("Regenerated externals/tflite-micro/runners_mmcupose/models_registry.h")
 
     return 0
 

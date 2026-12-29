@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import importlib
 
-import flatbuffers
 import tensorflow as tf
-from tensorflow.lite.python import schema_py_generated as schema_fb
 
 from quantize_and_test.utils.copy_weights import copy_weights, verify_forward_match
 
@@ -32,8 +30,8 @@ _BACKBONE_MODULES = {
 
 def import_predictor(ablation_case: str, temporal_backbone: str, study_phase: str):
     """Return the uninitialized static class (not an instance)."""
-    if study_phase == "mmcupose" and (ablation_case != "BGF_woa_1tb" or temporal_backbone != "srnn"):
-        raise ValueError("mmcupose supports only BGF_woa_1tb with srnn")
+    if study_phase == "mmcupose" and (ablation_case != "GF_woa_1tb" or temporal_backbone != "tcn"):
+        raise ValueError("mmcupose supports only GF_woa_1tb with tcn")
     pkg     = _ABLATION_PACKAGES.get(ablation_case)
     mod     = _BACKBONE_MODULES.get(temporal_backbone)
     root    = _STATIC_ROOTS.get(study_phase)
@@ -61,7 +59,10 @@ def build_model(ablation_case: str,
     dummy_input = tf.zeros(input_size, dtype=tf.float32)
     full_model  = tf.keras.models.load_model(full_model_path, compile=False)
 
-    qc_model    = import_predictor(ablation_case, temporal_backbone, study_phase)(njoint=njoint)
+    model_args  = {"njoint": njoint}
+    if study_phase == "mmcupose":
+        model_args.update(num_frames=input_size[1], point_cloud_size=input_size[2], in_channels=input_size[3])
+    qc_model    = import_predictor(ablation_case, temporal_backbone, study_phase)(**model_args)
     _           = qc_model(dummy_input, training=False)
 
     report                              = copy_weights(full_model, qc_model, strict=False)
@@ -95,61 +96,3 @@ def build_model(ablation_case: str,
                 )
 
     return qc_model
-
-def fix_tflite_shapes_for_tflm(model_bytes: bytes) -> tuple[bytes, int]:
-    """Rewrite tensor shapes in the flatbuffer to match TFLite runtime allocation.
-
-    TFLM uses static shapes from the flatbuffer at prepare time. Dynamic reshapes
-    often leave incorrect placeholder shapes (e.g. [1, 64, 6] instead of [32, 64, 6])
-    and RESHAPE shape buffers containing -1 that desktop TFLite resolves at runtime.
-    """
-    import numpy as np
-
-    interpreter = tf.lite.Interpreter(model_content=model_bytes)
-    interpreter.allocate_tensors()
-    details     = {t["index"]: t for t in interpreter.get_tensor_details()}
-    resolved    = {i: list(t["shape"]) for i, t in details.items()}
-
-    model       = schema_fb.Model.GetRootAsModel(model_bytes, 0)
-    model_t     = schema_fb.ModelT.InitFromObj(model)
-    subgraph    = model_t.subgraphs[0]
-
-    nfixed = 0
-    for i, tensor in enumerate(subgraph.tensors):
-        old = list(tensor.shape) if tensor.shape is not None else []
-        if old != resolved[i]:
-            nfixed += 1
-        tensor.shape = resolved[i]
-
-    # Concrete-ize RESHAPE shape inputs that still contain -1 (TFLM cannot resolve).
-    reshape_code        = schema_fb.BuiltinOperator.RESHAPE
-    opcode_is_reshape   = []
-    for oc in model_t.operatorCodes:
-        code = oc.deprecatedBuiltinCode
-        if code == 0 and oc.builtinCode is not None:
-            code = oc.builtinCode
-        opcode_is_reshape.append(code == reshape_code)
-
-    for op in subgraph.operators:
-        if not opcode_is_reshape[op.opcodeIndex]:
-            continue
-        if op.inputs is None or len(op.inputs) < 2:
-            continue
-        out_idx         = int(op.outputs[0])
-        shape_idx       = int(op.inputs[1])
-        out_shape       = resolved[out_idx]
-        shape_tensor    = subgraph.tensors[shape_idx]
-        buf             = model_t.buffers[shape_tensor.buffer]
-        if buf.data is None or len(buf.data) == 0:
-            continue
-        arr = np.frombuffer(bytes(buf.data), dtype=np.int32).copy()
-        if arr.size != len(out_shape):
-            continue
-        if np.any(arr < 0) or list(arr) != out_shape:
-            buf.data = np.asarray(out_shape, dtype=np.int32).tobytes()
-            nfixed += 1
-
-    builder = flatbuffers.Builder(8 * 1024 * 1024)
-    offset  = model_t.Pack(builder)
-    builder.Finish(offset, file_identifier=b"TFL3")
-    return bytes(builder.Output()), nfixed

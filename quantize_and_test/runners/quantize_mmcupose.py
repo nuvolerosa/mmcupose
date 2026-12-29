@@ -14,13 +14,13 @@ import tensorflow as tf
 
 from design_and_train.config.resolve import load_mmcupose_config
 from quantize_and_test.utils.quantize import tensor_type_list
-from quantize_and_test.utils.build import build_model, fix_tflite_shapes_for_tflm
+from quantize_and_test.utils.build import build_model
 from design_and_train.utils.training import set_global_seed, DEFAULT_SEED
 
 # Parse argument =======================================================================================================
 parser = argparse.ArgumentParser()
-parser.add_argument("--tb", type=str, required=True, choices=["srnn"])
-parser.add_argument("--case", type=str, required=True, choices=["BGF_woa_1tb"])
+parser.add_argument("--tb", type=str, required=True, choices=["tcn"])
+parser.add_argument("--case", type=str, required=True, choices=["GF_woa_1tb"])
 parser.add_argument("--dataset", type=str, required=True)
 parser.add_argument("--data_spec", type=str)
 parser.add_argument("--hpid", type=str)
@@ -45,17 +45,17 @@ train_cfg   = cfg.train_cfg
 
 # Path / file names ====================================================================================================
 rep_data_path   = (QUANTIZE_AND_TEST_ROOT / "rep_datasets" / f"{dataset}_{data_spec}_{channels}.npy")
-fp32_model_path = (REPO_ROOT / cfg.train_root.strip("/") / case / dataset / hpid / tb / "saved_model")
+fp32_model_path = (REPO_ROOT / cfg.train_root.strip("/") / case / tb / dataset / hpid / f"{data_spec}_{channels}" / "saved_model")
 
-# e.g. mmcupose_e300_f16p64_int8_BGF_woa_1tb_srnn_set_B
+# e.g. mmcupose_e300_f16p64_int8_GF_woa_1tb_tcn_set_B
 model_stem          = (
-    f"{train_cfg['train_id'].rstrip('_')}_{data_spec}_{quantization}_{case}_{tb}{hpid}"
+    f"{train_cfg['train_id'].rstrip('_')}_{data_spec}_{channels}_{quantization}_{case}_{tb}{hpid}"
 )
 quant_model_path    = ( QUANTIZE_AND_TEST_ROOT / "quant_models" / "mmcupose" / quantization / case / f"{model_stem}.tflite")
 
 # Build the model ======================================================================================================
 njoint          = len(cfg.keypoints_involved)
-input_size      = (1, cfg.num_frames, cfg.point_cloud_size, 6)
+input_size      = (1, cfg.num_frames, cfg.point_cloud_size, len(channels))
 static_model    = build_model(case, tb, fp32_model_path, "mmcupose", njoint=njoint, input_size=input_size, forward_seed=args.seed)
 
 if quantization in ("int8", "int8xint16"):
@@ -90,8 +90,6 @@ converter.allow_custom_ops = True
 converter.experimental_enable_resource_variables = True
 
 tflite_quant_model = converter.convert()
-tflite_quant_model, n_shape_fixes = fix_tflite_shapes_for_tflm(tflite_quant_model)
-print(f"TFLM shape fix: updated {n_shape_fixes} tensor shape(s) in flatbuffer")
 
 # Save model ===========================================================================================================
 quant_model_path.parent.mkdir(parents=True, exist_ok=True)

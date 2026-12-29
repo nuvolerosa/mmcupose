@@ -7,7 +7,6 @@ import tensorflow as tf
 
 from design_and_train.config.resolve import load_baseline_config
 from quantize_and_test.utils.quantize import sanity_check, tensor_type_list
-from quantize_and_test.utils.build import fix_tflite_shapes_for_tflm
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 QUANTIZE_AND_TEST_ROOT = Path(__file__).resolve().parent.parent
@@ -134,7 +133,6 @@ converter.allow_custom_ops = True
 converter.experimental_enable_resource_variables = True
 tflite_model = converter.convert()
 
-tflite_model, n_shape_fixes = fix_tflite_shapes_for_tflm(tflite_model)
 
 # Save model ===========================================================================================================
 quant_model_path.parent.mkdir(parents=True, exist_ok=True)

@@ -14,7 +14,7 @@ import tensorflow as tf
 
 from design_and_train.config.resolve import load_md_config
 from quantize_and_test.utils.quantize import tensor_type_list
-from quantize_and_test.utils.build import build_model, fix_tflite_shapes_for_tflm
+from quantize_and_test.utils.build import build_model
 from design_and_train.utils.training import set_global_seed, DEFAULT_SEED
 
 # Parse argument =======================================================================================================
@@ -82,8 +82,6 @@ converter.allow_custom_ops = True
 converter.experimental_enable_resource_variables = True
 
 tflite_quant_model = converter.convert()
-tflite_quant_model, n_shape_fixes = fix_tflite_shapes_for_tflm(tflite_quant_model)
-print(f"TFLM shape fix: updated {n_shape_fixes} tensor shape(s) in flatbuffer")
 
 # Save model ===========================================================================================================
 quant_model_path.parent.mkdir(parents=True, exist_ok=True)

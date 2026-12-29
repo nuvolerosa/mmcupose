@@ -19,10 +19,11 @@ from utils.training import set_global_seed, DEFAULT_SEED
 
 # Parse arguments ======================================================================================================
 parser  = argparse.ArgumentParser()
-parser.add_argument("--tb", type=str, required=True, choices=["srnn"])
-parser.add_argument("--case", type=str, required=True, choices=["BGF_woa_1tb"])
+parser.add_argument("--tb", type=str, required=True, choices=["tcn"])
+parser.add_argument("--case", type=str, required=True, choices=["GF_woa_1tb"])
 parser.add_argument("--dataset", type=str)
 parser.add_argument("--data_spec", type=str)
+parser.add_argument("--channels", default="xyzrdi")
 parser.add_argument("--hpid", type=str)
 parser.add_argument("--quantization", type=str)
 parser.add_argument("--split", type=str)
@@ -33,6 +34,8 @@ tb              = args.tb
 case            = args.case
 dataset         = args.dataset
 data_spec       = args.data_spec
+channels        = args.channels
+feat_idxs       = tuple("xyzrdi".index(channel) for channel in channels)
 hpid            = args.hpid
 split           = args.split
 quantization    = args.quantization
@@ -47,11 +50,11 @@ train_cfg   = cfg.train_cfg
 data_root   = (REPO_ROOT / cfg.data_root.lstrip("/"))
 train_root  = (REPO_ROOT / cfg.train_root.strip("/"))
 
-fp32_model_path = (train_root / case / dataset / hpid / tb / "saved_model")
+fp32_model_path = (train_root / case / tb / dataset / hpid / f"{data_spec}_{channels}" / "saved_model")
 
-# e.g. mmcupose_e300_f16p64_int8_BGF_woa_1tb_srnn_set_B
+# e.g. mmcupose_e300_f16p64_int8_GF_woa_1tb_tcn_set_B
 model_stem  = (
-    f"{train_cfg['train_id'].rstrip('_')}_{data_spec}_{quantization}_{case}_{tb}{hpid}"
+    f"{train_cfg['train_id'].rstrip('_')}_{data_spec}_{channels}_{quantization}_{case}_{tb}{hpid}"
 )
 quant_model_path    = (QUANTIZE_AND_TEST_ROOT / "quant_models" / "mmcupose" / quantization / case / f"{model_stem}.tflite")
 log_file            = (QUANTIZE_AND_TEST_ROOT / "logs_int" / "mmcupose" / quantization / case / f"{model_stem}_{split}.txt")
@@ -72,7 +75,7 @@ interpreter = tf.lite.Interpreter(model_path=str(quant_model_path))
 interpreter.allocate_tensors()
 
 # Evaluate models ======================================================================================================
-tf_stats, tfl_stats = paired_evaluation_loop(tf_model, interpreter, tf_dataset_test)
+tf_stats, tfl_stats = paired_evaluation_loop(tf_model, interpreter, tf_dataset_test, feat_idxs)
 tf_mpjpe_stats, tf_pmpjpe_stats, tf_mae_stats    = tf_stats
 tfl_mpjpe_stats, tfl_pmpjpe_stats, tfl_mae_stats = tfl_stats
 
