@@ -13,16 +13,11 @@ from importlib import import_module
 from typing import Literal
 
 # Model configuration modules and hyperparameter sets.
-BASELINE_MODULES    = {
-    "large_baseline": "config.model_large_baseline",
-    "tiny_baseline": "config.model_tiny_baseline",
-}
+BASELINE_MODULES    = {"large_baseline": "config.model_large_baseline",}
 MODEL_DESIGN_MODULE = "config.model_md"
 MMCUPOSE_MODULE     = "config.model_mmcupose"
-HYPERP_ATTR         = {
-    "_set_A": "hyperp_train_cfg_a",
-    "_set_B": "hyperp_train_cfg_b",
-}
+HYPERP_ATTR         = { "_set_A": "hyperp_train_cfg_a",
+                        "_set_B": "hyperp_train_cfg_b",}
 
 # Dataset metadata and preprocessing selected by each split.
 KNOWN_DATASETS: tuple[str, ...] = ("mars", "mmfi", "mri", "mmcupose")
@@ -255,24 +250,13 @@ def build_baseline_model(
         from models.large_baseline.mmmesh import MmMeshPredictorTF
 
         model_config_train                                      = copy.deepcopy(cfg.model_config)
-        model_config_train["fusion_module_cfg"]["channels"][-1] = (
-            len(cfg.keypoints_involved) * 3
-        )
+        model_config_train["fusion_module_cfg"]["channels"][-1] = (len(cfg.keypoints_involved) * 3)
         # Adapt PointNet widths to the selected input feature count.
         concat_channels                                                             = min(4, in_channels)
         base_out                                                                    = model_config_train["base_pointnet_cfg"]["channels"][3] + concat_channels
-        model_config_train["base_pointnet_cfg"]["channels"]                         = [
-            in_channels,
-            *model_config_train["base_pointnet_cfg"]["channels"][1:],
-        ]
-        model_config_train["global_module_cfg"]["global_pointnet_cfg"]["channels"]  = [
-            base_out,
-            *model_config_train["global_module_cfg"]["global_pointnet_cfg"]["channels"][1:],
-        ]
-        model_config_train["anchor_module_cfg"]["anchor_pointnet_cfg"]["channels"]  = [
-            3 + base_out,
-            *model_config_train["anchor_module_cfg"]["anchor_pointnet_cfg"]["channels"][1:],
-        ]
+        model_config_train["base_pointnet_cfg"]["channels"]                         = [in_channels,*model_config_train["base_pointnet_cfg"]["channels"][1:],]
+        model_config_train["global_module_cfg"]["global_pointnet_cfg"]["channels"]  = [base_out,*model_config_train["global_module_cfg"]["global_pointnet_cfg"]["channels"][1:],]
+        model_config_train["anchor_module_cfg"]["anchor_pointnet_cfg"]["channels"]  = [3 + base_out,*model_config_train["anchor_module_cfg"]["anchor_pointnet_cfg"]["channels"][1:],]
 
         model   = MmMeshPredictorTF(
             model_config_train["base_pointnet_cfg"],
@@ -286,23 +270,6 @@ def build_baseline_model(
         )
         model.build(input_shape=(1, cfg.num_frames, cfg.point_cloud_size, in_channels))
         model.summary(expand_nested=True)
-        return model
-
-    if baseline == "tiny_baseline":
-        from models.tiny_baseline.tinyssimo import get_tinyssimonn
-
-        input_shape = (cfg.num_frames, cfg.point_cloud_size, in_channels)
-        model       = get_tinyssimonn(
-            input_shape,
-            cnn_cfg=cfg.model_config["cnn_cfg"],
-            tcn_cfg=cfg.model_config["tcn_cfg"],
-            reg_cfg=cfg.model_config["reg_cfg"],
-            num_outputs=len(cfg.keypoints_involved) * 3,
-        )
-        if optimizer is None:
-            raise ValueError("optimizer is required for tiny_baseline")
-        model.compile(optimizer=optimizer, loss=cfg.hyperp_train_cfg["loss_function"])
-        model.summary()
         return model
 
     raise ValueError(f"Unknown baseline: {baseline!r}")

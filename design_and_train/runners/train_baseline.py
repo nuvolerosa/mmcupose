@@ -76,40 +76,39 @@ ckpt        = ckpt_state.checkpoint
 progress.resumed(ckpt_state.initial_epoch, train_cfg)
 
 # training ==============================================================================================================================================
-if baseline == "large_baseline":
-    if ckpt_state.initial_epoch >= train_cfg["max_epochs"]:
-        print(f"--- Training: skipped (already reached max_epochs={train_cfg['max_epochs']})")
-    else:
-        t_toti      = time.time()
-        train_step  = make_train_step()
-        chunk_step  = 0
-        for epoch in range(ckpt_state.initial_epoch, train_cfg['max_epochs']):
-            chunk_step  = chunk_step + 1
-            t_i         = time.time()
-            progress.epoch_started(epoch)
-            tf_dataset_train    = make_index_shuffled_dataset(
-                motion_dataset, output_signature, hp_cfg["batch_size"], seed, epoch
-            )
-            for batch in tf_dataset_train:
-                loss    = train_step(batch, baseline_model, optimizer)
-            t_f         = time.time()
-            log_line    = f"Epoch {epoch} || Time : {t_f - t_i:4g} sec || Loss: {loss:5g} cm2"
-            with open(log_file, "a") as f:
-                f.write(log_line + "\n")
-            progress.epoch_completed(t_f - t_i, loss)
-            epoch_ckpt.assign(epoch + 1)
-            if (epoch_ckpt.numpy() % train_cfg['ckpt_freq'] == 0) or (epoch_ckpt.numpy() == train_cfg['max_epochs']):
-                progress.message(f"Saving checkpoint at epoch {int(epoch_ckpt.numpy())}: {checkpoints_path}")
-                save_training_checkpoint(ckpt, checkpoints_path, int(epoch_ckpt.numpy()))
-                progress.message("Checkpoint saved.")
-                for batch in tf_dataset_save.take(1):
-                        _   = baseline_model(batch["input"])
-                progress.message(f"Saving SavedModel: {saved_model_path}")
-                baseline_model.save(saved_model_path)
-                progress.message("SavedModel saved.")
-            if chunk_step == train_cfg['chunck_size']:
-                break
-        t_totf  = time.time()
+if ckpt_state.initial_epoch >= train_cfg["max_epochs"]:
+    print(f"--- Training: skipped (already reached max_epochs={train_cfg['max_epochs']})")
+else:
+    t_toti      = time.time()
+    train_step  = make_train_step()
+    chunk_step  = 0
+    for epoch in range(ckpt_state.initial_epoch, train_cfg['max_epochs']):
+        chunk_step  = chunk_step + 1
+        t_i         = time.time()
+        progress.epoch_started(epoch)
+        tf_dataset_train    = make_index_shuffled_dataset(
+            motion_dataset, output_signature, hp_cfg["batch_size"], seed, epoch
+        )
+        for batch in tf_dataset_train:
+            loss    = train_step(batch, baseline_model, optimizer)
+        t_f         = time.time()
+        log_line    = f"Epoch {epoch} || Time : {t_f - t_i:4g} sec || Loss: {loss:5g} cm2"
+        with open(log_file, "a") as f:
+            f.write(log_line + "\n")
+        progress.epoch_completed(t_f - t_i, loss)
+        epoch_ckpt.assign(epoch + 1)
+        if (epoch_ckpt.numpy() % train_cfg['ckpt_freq'] == 0) or (epoch_ckpt.numpy() == train_cfg['max_epochs']):
+            progress.message(f"Saving checkpoint at epoch {int(epoch_ckpt.numpy())}: {checkpoints_path}")
+            save_training_checkpoint(ckpt, checkpoints_path, int(epoch_ckpt.numpy()))
+            progress.message("Checkpoint saved.")
+            for batch in tf_dataset_save.take(1):
+                    _   = baseline_model(batch["input"])
+            progress.message(f"Saving SavedModel: {saved_model_path}")
+            baseline_model.save(saved_model_path)
+            progress.message("SavedModel saved.")
+        if chunk_step == train_cfg['chunck_size']:
+            break
+    t_totf  = time.time()
 # save the trained model
 for batch in tf_dataset_save.take(1):
     _   = baseline_model(batch["input"])

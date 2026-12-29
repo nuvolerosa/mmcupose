@@ -5,8 +5,8 @@ export PYTHONPATH=/home/nrosi/GitHub/mMCUNet_project/main/mMCUNet/design_and_tra
 
 # TRAIN BASELINES
 # command: ./runner_design_and_train.sh train-baseline
-# baseline: (large_baseline, tiny_baseline)
-# dataset: (mars)
+# baseline: (large_baseline)
+# dataset: (mars, mmcupose)
 # hpid: (_set_A, _set_B)
 BASELINE_LIST=(large_baseline)
 DATASET_LIST=(mars)
@@ -19,22 +19,24 @@ HPID_LIST_BASELINE=(_set_A)
 # dataset: (mars, mmfi, mri)
 # hpid: (_set_A, _set_B)
 TB_LIST_MD=(lstm tcn srnn)
-CASE_LIST_MD=(GF_woa_1tb BGF_woa_1tb) #BGAF_wa BGF_wa GF_wa GF_woa BGF_woa 
+CASE_LIST_MD=(BGAF_wa BGF_wa GF_wa GF_woa BGF_woa GF_woa_1tb BGF_woa_1tb) 
 DATASET_LIST_MD=(mars)
 HPID_LIST_MD=(_set_A)
 
 # TRAIN MMCUPOSE
 # command: ./runner_design_and_train.sh train-mmcupose
-# tb: (lstm, tcn, srnn)
-# case: (BGF_woa_1tb)
+# tb: tcn
+# case: GF_woa_1tb
 # dataset: (mmcupose)
 # hpid: (_set_B)
 # data_spech: f16p64
-TB_LIST_MMCUPOSE=(srnn) # (lstm tcn)
+# channels: xyzrdi
+TB_LIST_MMCUPOSE=(tcn)
 CASE_LIST_MMCUPOSE=(GF_woa_1tb)
 DATASET_LIST_MMCUPOSE=(mmcupose)
-HPID_LIST_MMCUPOSE=(_set_A _set_B)
+HPID_LIST_MMCUPOSE=(set_B)
 DATA_SPEC_MMCUPOSE=f16p64
+CHANNELS_MMCUPOSE=xyzrdi
 
 # TRAIN BASELINES
 if [ "$1" == "train-baseline" ]; then
@@ -99,7 +101,8 @@ elif [ "$1" == "train-mmcupose" ]; then
                             --case "${CASE}" \
                             --dataset "${DATASET}" \
                             --hpid "${HPID}" \
-                            --data_spec "${DATA_SPEC_MMCUPOSE}"
+                            --data_spec "${DATA_SPEC_MMCUPOSE}" \
+                            --channels "${CHANNELS_MMCUPOSE}"
                     done
                 done
             done
