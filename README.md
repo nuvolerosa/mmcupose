@@ -7,10 +7,10 @@ mMCUpose is a mmWave-based 3D human pose estimation (HPE) system. In this reposi
 1. How to design and train a deep learning model for mmWave-based HPE. 
 2. The workflow for TensorFlow Lite (TFLite) quantization and evaluation.
 3. The workflow for TensorFlow Lite Micro (TFLM) profiling. 
-4. Custom only application code to deploy MCU system [--> find here](https://github.com/nuvolerosa/mmcupose/tree/main/application) 
+4. The application code developed by the author for MCU deployment [--> find here](https://github.com/nuvolerosa/mmcupose/tree/main/application) 
 5. Instructions and CAD for mounting your own system. [--> find here](https://github.com/nuvolerosa/mmcupose/tree/main/hardware) 
 
-Check out mMCUpose demo on [Youtube](https://youtu.be/Ts2RyHDwH6w)!
+Check out mMCUpose demo expected result on [Youtube](https://youtu.be/Ts2RyHDwH6w)!
 
 ## Getting started
 
@@ -32,17 +32,17 @@ The research training environment uses TensorFlow 2.14; TFLite Micro profiling a
 
 ## Dataset preparation
 
-We use the dataset preparation tools provided by [mwpose3d](https://github.com/barrydoooit/mwpose3d) for **MARS**, **mRI**, and **MMFi**. Refer to its [public dataset preparation guide](https://github.com/nuvolerosa/mmcupose/blob/main/externals/mwpose3d/docs/DATASET_PREPERATION.md) for download links, raw data layout, and preprocessing options. Credit for the original datasets belongs to their respective authors; `mwpose3d` provides the conversion tools.
+We use the dataset preparation tools provided by [mwpose3d](https://github.com/barrydoooit/mwpose3d) for **MARS**, **mRI**, and **MMFi**. Refer to its [public dataset preparation guide](https://github.com/nuvolerosa/mmcupose/blob/main/externals/mwpose3d/docs/DATASET_PREPERATION.md) for download links, raw data layout, and preprocessing options. Credit for the original datasets belongs to their respective authors; `mwpose3d` provides the conversion tools. **mMCUpose** dataset can be requested [here](link to be updated).
 
-The default pipelines look for prepared data under `externals/mwpose3d/data/`: `mars/woutlier/`, `mri/`, `mmfi/`, or `mmcupose/`, depending on the selected dataset. Prepare or link your datasets there before training or evaluation; cloning does not download the data.
+The training pipeline explained next looks for prepared data under `externals/mwpose3d/data/`: `mars/woutlier/`, `mri/`, `mmfi/`, or `mmcupose/`, depending on the selected dataset. Prepare or link your datasets there before training and evaluation; cloning does not download the data.
 
 ## Training and testing with the shell runners
 
-Use the three shell scripts in the appropriate Python environment. Each launcher resolves the repository root from its own location, so it can also be called by absolute path from another directory. Each runner accepts a command as its first argument. Experiment options are edited in the arrays and variables at the top of the script, rather than appended as shell command arguments. Lists run sequentially over their selected combinations.
+To design, train, quantize, and test mmWave HPE models, use the three shell scripts in the `tf214_gpu` Python environment. Each runner accepts a command as its first argument; different commands serve to execute different experiments in the design pipeline (train, quantize, convert, test) and they are explained below. Each experiment can run under different options (for example different training dataset or model architectures). These options can be selected in the arrays and variables described on top of each runner; where all the possible option combinations are lsited. Option are also explained below.
 
 ### Training
 
-`runner_design_and_train.sh` selects the model family, dataset, temporal backbone, architecture case, and hyperparameter set.
+`runner_design_and_train.sh` is the first runner. It allows to train three model families: `baseline`, `design`, `mmcupose`:
 
 | Command | Purpose |
 | --- | --- |
@@ -50,17 +50,21 @@ Use the three shell scripts in the appropriate Python environment. Each launcher
 | `bash runner_design_and_train.sh train-md` | Train the selected model design configurations. |
 | `bash runner_design_and_train.sh train-mmcupose` | Train the selected mmcupose configurations. |
 
-For example, to select a MARS large-baseline run, edit these variables before calling `train-baseline`:
+
+For each family, multiple datasets, architectures, and hyperparameter sets are available. For example, to select a MARS large-baseline run, you can edit the variables on top of the runner before calling `train-baseline`:
 
 ```bash
 BASELINE_LIST=(large_baseline)
 DATASET_LIST=(mars)
 HPID_LIST_BASELINE=(_set_A)
+
 ```
 
-**Run Parameters explained:**
+You can also decide to implement your custom options. 
 
-| Parameter | Purpose |
+**Training Runner Options explained:**
+
+| Option List | Purpose |
 | --- | --- |
 | `DATASET_LIST_*` | Datasets to train on, such as `mars`, `mri`, or `mmfi`, where supported. |
 | `HPID_LIST_*` | Hyperparameter configurations, such as `_set_A` or `_set_B`. |
@@ -80,7 +84,7 @@ bash /path/to/mmcupose/runner_quantize_and_test.sh eval-md
 
 ### Quantization and evaluation
 
-Use `runner_quantize_and_test.sh`. Set its training identifiers to match the SavedModel you want to convert or evaluate.
+`runner_quantize_and_test.sh` is the second runner. Assuming your desired model is trained, this runner allows to quantize and evaluate such model before and after quantization. Additionally, it permits to export the quantized model as a `.cpp` flatbuffer compatible with MCU runtime. 
 
 | Command | Purpose |
 | --- | --- |
@@ -91,7 +95,7 @@ Use `runner_quantize_and_test.sh`. Set its training identifiers to match the Sav
 | `bash runner_quantize_and_test.sh eval-md` | Evaluate selected model design configurations. |
 | `bash runner_quantize_and_test.sh eval-mmcupose` | Evaluate selected mmcupose models. |
 
-**Run Parameters explained:**
+**Evaluation Runner Options explained:**
 
 We report here the new parameters used in this phase. For all parameters listed above, training and testing option must match. 
 
@@ -107,7 +111,7 @@ TFLite models are stored under `quantize_and_test/quant_models/`; calibration ar
 
 ### Input sizing study
 
-Use `runner_input_sizing_study.sh` to study the effect of temporal window length, point-cloud size, and input features. The study uses **MARS** with hyperparameter configuration **`_set_A`**.
+`runner_input_sizing_study.sh`is the third and last runner. It aims to study the effect of temporal window length, point-cloud size, and input features on the architecture selected for **mMCUpose**. The study uses **GF_woa_1tb-TCN** architecture and the **MARS** dataset with hyperparameter configuration **`_set_A`**, that we select as the control dataset in our study. 
 
 | Command | Purpose |
 | --- | --- |
@@ -125,7 +129,7 @@ The study supports four groups:
 | `point_clouds` | Vary the number of points, keeping 32 frames and all channels. |
 | `features` | Vary the channels, keeping 32 frames and 64 points. |
 
-**Run Parameters explained:**
+**Input Study Runner Options explained:**
 
 | Parameter | Purpose |
 | --- | --- |
@@ -141,7 +145,7 @@ Calibration arrays are saved under `input_sizing_study/rep_datasets/`. Training 
 
 ### TFLM profiling
 
-Our customized TFLite Micro script profiles tensor-arena allocation and operator timing on the host computer. Use the quantized `.tflite` models generated in `quantize_and_test/quant_models/`.
+Our customized TFLite Micro script profiles tensor-arena allocation and operator timing on the host computer. Use the quantized `.tflite` models generated in `quantize_and_test/quant_models/` and later exported.
 
 Install **Bazel 8.5.1** (the version pinned by the submodule) and a C++ build toolchain. Activate the TensorFlow environment for model export. From the repository root, export the models, build the profiler, and profile all exported models:
 
@@ -165,4 +169,4 @@ bash runner_profile_one_model.sh \
 
 Use the path printed by the exporter for your selected model. Reports are written to `externals/tflite-micro/runners_mmcupose/logs/`, preserving the exported model's subdirectory structure. Each report includes per-operator timing ticks and allocator memory statistics from an invocation with random input.
 
-Host timing is not STM32 inference latency. Measure latency on the target board for deployment results; tensor-arena statistics also do not represent the entire firmware RAM usage.
+Host timing is not STM32 inference latency. Measure latency on the target board for deployment results; tensor-arena is also a slight overestimate of MCU real usage, and it does not represent the entire firmware RAM usage.
