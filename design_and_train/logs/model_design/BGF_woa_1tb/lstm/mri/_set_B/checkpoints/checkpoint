@@ -1,0 +1,2 @@
+model_checkpoint_path: "ckpt_e120-25"
+all_model_checkpoint_paths: "ckpt_e120-25"

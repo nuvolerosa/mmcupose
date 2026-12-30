@@ -1,4 +1,4 @@
-# mmcupose (4 subjects): Lucan, Marco, Nicole, Giary.
+# mmcupose: subjects 1–4 supply training, validation, and seen evaluation.
 # PCD: mmwave/pointcloud/default/{ep}.h5 (7 cols; load first 5 → xyz + Doppler + SNR).
 # Split (same strategy as full set): per participant ordinal eps 1–18 train, 19–24 val, 25–30 test.
 # Full 7-subject pickles backed up under data/mmcupose/splits_7subj_backup/.
