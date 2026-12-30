@@ -45,17 +45,18 @@ Q_QUANT_LIST_MD=(int8)
 # dataset: (mars, mmfi, mri)
 # hpid: (_set_A, _set_B)
 # quantization: (int8, int8xint16, dynamic)
+# split_list: (val test) for mars (test) for mmfi and mri
 TB_LIST_MD=(lstm tcn srnn)  
 CASE_LIST_MD=(GF_woa_1tb)
 DATASET_LIST_MD=(mmfi)
 HPID_LIST_MD=(_set_B)
 QUANT_LIST_MD=(int8)
+SPLIT_LIST_MD=(test)  
 
 # QUANTIZATION MMCUPOSE
 # command: ./runner_quantize_and_test.sh quantize-mmcupose
 # tb: tcn
 # case: GF_woa_1tb
-SPLIT_LIST_MD=(test)  # train, val, test; seen/unseen where supported
 # dataset: (mmcupose)
 # hpid: (_set_B)
 # data_spec: (f16p64)
