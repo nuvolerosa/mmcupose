@@ -18,7 +18,7 @@
 #endif
 
 #ifndef RADAR_DATA_BAUD
-#define RADAR_DATA_BAUD 460800u
+#define RADAR_DATA_BAUD 921600u
 #endif
 
 #ifndef REPLY_CAP
@@ -30,7 +30,7 @@
 #endif
 
 #ifndef DATA_IRQ_RX_CAP
-#define DATA_IRQ_RX_CAP 16384u /* ~356 ms @ 460800; covers NN+LCD block */
+#define DATA_IRQ_RX_CAP 16384u /* ~178 ms @ 921600; covers NN+LCD block */
 #endif
 
 #ifndef HEADER_LEN
